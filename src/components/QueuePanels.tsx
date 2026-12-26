@@ -11,6 +11,6 @@ export function LiveScoring({ live, threshold }: { live: LiveRow[]; threshold: n
 
 export function ScoreDistribution({ bins, threshold }: { bins: { b: string; n: number; hot: boolean }[]; threshold: number }) {
   return (
-    <div className="card p-4"><H>Score distribution</H><div className="h-[150px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={bins} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}><XAxis dataKey="b" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} allowDecimals={false} /><Bar dataKey="n" radius={[4, 4, 0, 0]}>{bins.map((b, i) => <Cell key={i} fill={b.hot ? C.amber : "#B9D0E0"} />)}</Bar></BarChart></ResponsiveContainer></div><div className="text-[12.5px] text-slate">Amber bars are at or above the current threshold ({threshold.toFixed(2)}).</div></div>
+    <div className="card p-4"><H n={5}>Score distribution</H><div className="h-[150px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={bins} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}><XAxis dataKey="b" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} allowDecimals={false} /><Bar dataKey="n" radius={[4, 4, 0, 0]}>{bins.map((b, i) => <Cell key={i} fill={b.hot ? C.amber : "#B9D0E0"} />)}</Bar></BarChart></ResponsiveContainer></div><div className="text-[12.5px] text-slate">Amber bars are at or above the current threshold ({threshold.toFixed(2)}).</div></div>
   );
 }

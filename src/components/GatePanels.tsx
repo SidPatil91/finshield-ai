@@ -432,7 +432,7 @@ export function TrustGatePanel({
   const sliderId = useId();
   const requirementsId = useId();
   const reasonId = useId();
-  const roleLabelId = useId();
+  const roleSelectId = useId();
 
   const [viewedKey, setViewedKey] = useState<string | null>(null);
   const [reasonDraft, setReasonDraft] = useState<{ key: string; value: string }>({ key: proposalKey, value: "" });
@@ -545,7 +545,7 @@ export function TrustGatePanel({
   return (
     <div className="card p-4">
       <H
-        n={2}
+        n={4}
         right={
           <span className="text-[13px] font-normal text-slate">
             current threshold <b className="text-navy tabular-nums">{f2(cur)}</b>
@@ -560,32 +560,20 @@ export function TrustGatePanel({
           Proposed threshold <span className="font-normal text-[12px]">0.50 to 0.95</span>
         </label>
         <div className="flex flex-col gap-1 text-[13px] font-bold text-slate">
-          <span id={roleLabelId}>Acting as</span>
-          <div
-            role="group"
-            aria-labelledby={roleLabelId}
-            className="grid min-h-[44px] grid-cols-2 gap-1 rounded-xl border border-[#CFE0EC] bg-mist p-1"
+          <label htmlFor={roleSelectId}>Acting as</label>
+          <select
+            id={roleSelectId}
+            value={role}
+            onChange={(event) => {
+              onRoleChange(event.target.value as Role);
+              setError("");
+            }}
+            className="min-h-[44px] cursor-pointer rounded-xl border border-[#CFE0EC] bg-white px-3 py-2 text-[13.5px] font-bold text-navy focus:border-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
-            {ROLES.map((item) => {
-              const active = role === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    onRoleChange(item);
-                    setError("");
-                  }}
-                  className={`min-h-[36px] cursor-pointer rounded-lg px-2 text-[13.5px] font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-                    active ? "bg-navy text-white shadow-sm" : "bg-white text-navy hover:bg-ice"
-                  }`}
-                >
-                  {item === "Investigator" ? "Analyst" : item}
-                </button>
-              );
-            })}
-          </div>
+            {ROLES.map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
         </div>
         <div className="flex items-center gap-3 sm:col-span-2">
           <input

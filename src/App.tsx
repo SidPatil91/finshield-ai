@@ -43,7 +43,20 @@ export default function App() {
     }
     setScreen(s);
   };
-  const goTour = async (i: number) => { setTour(i); await go(TOUR[i].screen); };
+  const goTour = async (i: number) => {
+    setTour(i);
+    const target = TOUR[i].screen;
+    if (target === "case") {
+      try {
+        const al = await api.getAlerts();
+        if (al[0]) setSel(al[0].id);
+        else say("alerts.json returned no alerts for this tour step.");
+      } catch (e: unknown) {
+        say(e instanceof Error ? e.message : "Could not load alerts.json for this tour step.");
+      }
+    }
+    setScreen(target);
+  };
   const sendToGate = (value: number) => {
     setProposal((p) => ({ value, nonce: (p?.nonce ?? 0) + 1 }));
     setScreen("gate");

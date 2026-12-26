@@ -96,7 +96,7 @@ export function PrecisionMethodCard({ card }: { card: ModelCardResponse }) {
   const rCalc = rDen > 0 ? cm.tp / rDen : null;
   return (
     <section className="card p-4">
-      <H right={<Pill tone="soft">model_card.json</Pill>}>How precision is found</H>
+      <H n={1} right={<Pill tone="soft">model_card.json</Pill>}>How precision is found</H>
       <p className="text-[13.5px] leading-snug text-navy">
         Precision is measured on the held-out test split ({rangeText(card.split.test.steps)}) at the chosen
         threshold <b className="tabular-nums">{card.split.threshold.toFixed(3)}</b>. It answers: when the

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import * as api from "../api";
-import { CaseHeader, CaseStoryCard, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard, SimilarCasesStrip, buildReviewerNote } from "../components/CasePanels";
+import { CaseHeader, CaseStoryCard, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard, SimilarCasesStrip, ThresholdGapHint, buildReviewerNote } from "../components/CasePanels";
 import { ErrorState, EmptyState, LoadingState, RoleBadge } from "../components/ui";
 import { useGraphCase, useSimilarCases } from "../hooks/useCase";
 import { stateSummary, useLedger } from "../hooks/useLedger";
@@ -18,6 +18,15 @@ export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: nu
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [threshold, setThreshold] = useState<number | null>(null);
+  useEffect(() => {
+    let on = true;
+    api.getThreshold().then(
+      (t) => { if (on) setThreshold(t); },
+      () => { if (on) setThreshold(null); },
+    );
+    return () => { on = false; };
+  }, [tick, attempt]);
   useEffect(() => {
     let on = true;
     setStatus("loading");
@@ -75,6 +84,7 @@ export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: nu
           <SimilarCasesStrip similar={similar} />
         </div>
         <div className="flex min-h-0 flex-col gap-4">
+          {threshold !== null && <ThresholdGapHint score={c.alert.riskScore} amount={c.alert.amount} threshold={threshold} />}
           <ReasonsCard reasons={c.reasons} />
           <EventsCard events={c.events} selNode={selNode} onSelectNode={setSelNode} />
           <OutcomeCard

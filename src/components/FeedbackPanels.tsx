@@ -273,7 +273,7 @@ export function LedgerOverviewPanel({
   return (
     <div className="card p-4">
       <H
-        n={3}
+        n={2}
         right={
           <span className="text-[13px] font-normal text-slate tabular-nums">
             {summary.resolved} resolved of {summary.total} tracked
@@ -359,7 +359,7 @@ export function LedgerTablePanel({
   const newestFirst = [...entries].reverse();
   return (
     <div className="card min-w-0 p-4">
-      <H n={4} right={<span className="text-[12.5px] font-normal text-slate">newest first · read-only</span>}>
+      <H n={3} right={<span className="text-[12.5px] font-normal text-slate">newest first · read-only</span>}>
         Append-only ledger
       </H>
       {newestFirst.length === 0 ? (
@@ -432,7 +432,7 @@ export function LedgerTablePanel({
 export function PersistentAuditLogPanel({ log }: { log: AuditEntry[] }) {
   const newestFirst = [...log].reverse();
   return (
-    <div className="card p-4">
+    <div className="card min-w-0 p-4">
       <H n={5} right={<span className="text-[12.5px] font-normal text-slate">persisted locally</span>}>Audit log</H>
       {newestFirst.length === 0 ? (
         <p className="text-[14px] text-slate">
@@ -445,7 +445,7 @@ export function PersistentAuditLogPanel({ log }: { log: AuditEntry[] }) {
             return (
               <li key={`${e.at}-${i}`} className="fade-up flex gap-3 rounded-xl bg-mist px-3 py-2 text-[13.5px]">
                 <b className="shrink-0 text-teal tabular-nums">{e.at}</b>
-                <span>
+                <span className="min-w-0 break-words">
                   <b>{e.role}:</b> {e.text}
                   {simulated && <span className="ml-2"><Pill tone="amberOutline">Simulated</Pill></span>}
                   {e.supersedes && <span className="ml-2 text-[12px] text-slate tabular-nums">supersedes {e.supersedes}</span>}

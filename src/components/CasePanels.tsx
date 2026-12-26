@@ -82,11 +82,27 @@ export function buildReviewerNote(c: CaseDetail, graphCase: GraphCase | null): s
   return `${opening} graph.json adds ${graphCase.nodes.length} node${graphCase.nodes.length === 1 ? "" : "s"} and ${edges.length} edge${edges.length === 1 ? "" : "s"}, ${linkPart}${synthetic > 0 ? `, including ${synthetic} synthetic device${synthetic === 1 ? "" : "s"}` : ""}; these links are leads, not proof of fraud.`;
 }
 
+export function ThresholdGapHint({ score, amount, threshold }: { score: number; amount: number; threshold: number }) {
+  const gap = score - threshold;
+  const relation = Math.abs(gap) < 0.005
+    ? "at"
+    : gap > 0
+      ? `${gap.toFixed(2)} above`
+      : `${Math.abs(gap).toFixed(2)} below`;
+  return (
+    <p className="rounded-lg bg-ice px-3 py-2 text-[12.5px] leading-snug text-navy" aria-label="Threshold gap">
+      <b>Threshold gap:</b> alert score <b className="tabular-nums">{score.toFixed(2)}</b> is {relation} the active threshold{" "}
+      <b className="tabular-nums">{threshold.toFixed(2)}</b>; transaction amount <b className="tabular-nums">{money(amount)}</b>.
+      {" "}The threshold gates risk score only, not amount.
+    </p>
+  );
+}
+
 export function CaseStoryCard({ c, graphCase }: { c: CaseDetail; graphCase: GraphCase | null }) {
   const sentences = buildStory(c, graphCase);
   return (
     <div className="card p-4">
-      <H n={3} right={<span className="text-[12px] font-normal text-slate">template-built · no LLM</span>}>Case story</H>
+      <H n={2} right={<span className="text-[12px] font-normal text-slate">template-built · no LLM</span>}>Case story</H>
       <p className="text-[14.5px] leading-relaxed text-navy">{sentences.join(" ")}</p>
       <p className="mt-2 text-[12px] text-slate">Written in time order from the alert and graph.json. Links are evidence, not proof.</p>
     </div>
@@ -96,7 +112,7 @@ export function CaseStoryCard({ c, graphCase }: { c: CaseDetail; graphCase: Grap
 export function SimilarCasesStrip({ similar }: { similar: SimilarCase[] | null }) {
   return (
     <section className="card p-4" aria-label="Similar past cases">
-      <H right={<span className="text-[12px] font-normal text-slate">same type · nearest amount and hour</span>}>Similar past cases</H>
+      <H n={3} right={<span className="text-[12px] font-normal text-slate">same type · nearest amount and hour</span>}>Similar past cases</H>
       {similar === null ? (
         <p className="text-[13.5px] text-slate">Finding earlier alerts with a similar amount and hour...</p>
       ) : similar.length === 0 ? (
@@ -122,21 +138,21 @@ export function SimilarCasesStrip({ similar }: { similar: SimilarCase[] | null }
 
 export function ReasonsCard({ reasons }: { reasons: CaseDetail["reasons"] }) {
   return (
-    <div className="card p-4"><H n={2} right={<span className="text-[12px] font-normal text-slate">relative influence, illustrative</span>}>Why flagged</H>
+    <div className="card p-4"><H n={4} right={<span className="text-[12px] font-normal text-slate">relative influence, illustrative</span>}>Why flagged</H>
       {reasons.map((r) => (<div key={r.text} className="mb-2.5"><div className="mb-1 flex justify-between gap-3 text-[14.5px]"><span>{r.text}</span><b className="tabular-nums">{r.weight}%</b></div><div className="h-2 rounded-full bg-mist"><div className="h-2 rounded-full bg-amber transition-all duration-700" style={{ width: `${r.weight * 1.6}%` }} /></div></div>))}</div>
   );
 }
 
 export function EventsCard({ events, selNode, onSelectNode }: { events: EventRow[]; selNode: string | null; onSelectNode: (id: string | null) => void }) {
   return (
-    <div className="card flex min-h-0 flex-1 flex-col overflow-hidden p-4"><H right={<span className="text-[12px] font-normal text-slate">oldest first</span>}>Events in timestamp order</H>
+    <div className="card flex min-h-0 flex-1 flex-col overflow-hidden p-4"><H n={5} right={<span className="text-[12px] font-normal text-slate">oldest first</span>}>Events in timestamp order</H>
       <div className="relative min-h-0 flex-1 space-y-1.5 overflow-y-auto pl-5"><span className="absolute bottom-2 left-[7px] top-2 w-[2px] bg-[#CFE0EC]" />{events.map((e, i) => (<div key={i} onMouseEnter={() => onSelectNode(e.flagged ? null : e.to)} className={`relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-[14px] ${e.flagged ? "bg-amber/25 font-bold" : selNode === e.to ? "bg-ice" : ""}`}><span className={`absolute -left-[18px] h-3 w-3 rounded-full border-2 border-white ${e.flagged ? "bg-amber" : "bg-teal"}`} /><span className="w-10 font-bold text-slate tabular-nums">{e.step}</span><span className="w-[84px]">{e.type}</span><span className="w-[72px] tabular-nums">{money(e.amount)}</span><span className="text-slate">{e.from} to {e.to}</span></div>))}</div></div>
   );
 }
 
 export function OutcomeCard({ outcomes, out, note, onOutChange, onNoteChange, onDraftNote, onSave, saveDisabled }: { outcomes: Outcome[]; out: Outcome | null; note: string; onOutChange: (o: Outcome) => void; onNoteChange: (n: string) => void; onDraftNote: () => void; onSave: () => Promise<void>; saveDisabled: boolean }) {
   return (
-    <div className="card p-4"><H n={4}>Record outcome</H>
+    <div className="card p-4"><H n={6}>Record outcome</H>
       <div className="mb-3 flex gap-2">{outcomes.map((o) => <button key={o} type="button" onClick={() => onOutChange(o)} aria-pressed={out === o} className={`rounded-full border px-4 py-1.5 text-[14px] font-bold transition ${out === o ? "border-navy bg-navy text-white" : "border-teal text-teal hover:bg-mist"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}>{o}</button>)}</div>
       <div className="flex flex-wrap gap-3"><input value={note} onChange={(e) => onNoteChange(e.target.value)} placeholder="Reviewer note" aria-label="Reviewer note" className="min-w-[200px] flex-1 rounded-xl border border-[#CFE0EC] px-3 py-2 text-[15px] outline-none focus:border-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal" /><button type="button" onClick={onDraftNote} className="min-h-[40px] cursor-pointer rounded-xl border-2 border-teal px-4 py-2 text-[14px] font-bold text-teal transition hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">Draft reviewer note from evidence</button><button type="button" disabled={saveDisabled} onClick={onSave} className="rounded-xl bg-teal px-5 py-2 text-[15px] font-bold text-white transition hover:brightness-110 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">Save to ledger</button></div>
       <p className="mt-2 text-[12px] text-slate">Draft is template-composed from the top model reasons and graph.json links. Edit it before saving.</p></div>

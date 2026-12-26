@@ -158,7 +158,7 @@ export function DriftSummaryCard({ records, maxStep, cutoff }: { records: DriftR
   const review = status === "Review recommended";
   return (
     <section className="card p-4" aria-label="Drift status summary">
-      <H right={<DecisionPill status={status} />}>Drift signal</H>
+      <H n={1} right={<DecisionPill status={status} />}>Drift signal</H>
       {lead && !lead.matchingVariable ? (
         <div className="mx-auto w-[72%]"><Gauge v={lead.psi} /></div>
       ) : null}
@@ -181,7 +181,7 @@ export function DriftStatsTable({ records, view, cutoff, maxStep }: { records: D
     : `All ${records.length} features are marked No action.`;
   return (
     <section className="card p-4" aria-label="Drift statistics table">
-      <H right={<span className="text-[13px] font-normal text-slate">{view === "seasonality" ? "Seasonality-matched pairs" : "Raw window pairs"}</span>}>
+      <H n={2} right={<span className="text-[13px] font-normal text-slate">{view === "seasonality" ? "Seasonality-matched pairs" : "Raw window pairs"}</span>}>
         Drift statistics
       </H>
       <div className="overflow-x-auto rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" tabIndex={0} role="region" aria-label="Scrollable drift statistics table">
@@ -238,7 +238,7 @@ export function BenignCausesCard({ checks, onToggle }: { checks: Record<string, 
   const checked = CAUSES.filter((c) => checks[c]).length;
   return (
     <section className="card p-4" aria-label="Possible benign causes checklist">
-      <H right={<span className="text-[13px] font-normal text-slate tabular-nums">{checked} of {CAUSES.length} checked</span>}>Possible benign causes</H>
+      <H n={3} right={<span className="text-[13px] font-normal text-slate tabular-nums">{checked} of {CAUSES.length} checked</span>}>Possible benign causes</H>
       <p className="mb-2 text-[13px] text-slate">Rule out routine explanations before treating a drift signal as a reason to investigate.</p>
       {CAUSES.map((c) => (
         <label key={c} className="mb-1.5 flex min-h-7 cursor-pointer items-center gap-3 rounded-md px-1 text-[14px] text-navy hover:bg-mist has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal">
