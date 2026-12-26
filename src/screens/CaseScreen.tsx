@@ -8,13 +8,13 @@ import type { AlertState, CaseDetail, Outcome } from "../types";
 
 export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: number; onSaved: (m: string) => void }) {
   const graphCase = useGraphCase(id);
-  const similar = useSimilarCases(id, c?.alert ?? null, tick);
   const ledger = useLedger();
   const [out, setOut] = useState<Outcome | null>(null);
   const [note, setNote] = useState("");
   const [selNode, setSelNode] = useState<string | null>(null);
   const [hop, setHop] = useState(false);
   const [c, setC] = useState<CaseDetail | null>(null);
+  const similar = useSimilarCases(id, c?.alert ?? null, tick);
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import * as api from "./api";
-import { Ico, Pill } from "./components/ui";
+import { EmptyState, Ico, Pill } from "./components/ui";
 
 const OverviewScreen = lazy(() => import("./screens/OverviewScreen"));
 const QueueScreen = lazy(() => import("./screens/QueueScreen"));
@@ -32,7 +32,17 @@ export default function App() {
   const bump = () => setTick((t) => t + 1);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2600); };
   const open = (id: string) => { setSel(id); setScreen("case"); };
-  const go = async (s: Screen) => { if (s === "case" && !sel) { const al = await api.getAlerts(); setSel(al[0].id); } setScreen(s); };
+  const go = async (s: Screen) => {
+    if (s === "case" && !sel) {
+      try {
+        const al = await api.getAlerts();
+        if (al[0]) setSel(al[0].id);
+      } catch (e: unknown) {
+        say(e instanceof Error ? e.message : "Could not load alerts.json for the first alert.");
+      }
+    }
+    setScreen(s);
+  };
   const goTour = async (i: number) => { setTour(i); await go(TOUR[i].screen); };
   const sendToGate = (value: number) => {
     setProposal((p) => ({ value, nonce: (p?.nonce ?? 0) + 1 }));
@@ -49,8 +59,8 @@ export default function App() {
         ? "Whole workflow at a glance · synthetic demo data"
         : `Stage ${cur + 1} of 4 · ${STAGES[cur].stage}`;
   return (
-    <div className="flex h-full">
-      <aside className="flex w-[250px] shrink-0 flex-col bg-navy p-5 text-white">
+    <div className="flex h-screen min-h-0 w-full overflow-hidden">
+      <aside className="flex w-[250px] shrink-0 flex-col overflow-y-auto bg-navy p-5 text-white">
         <div className="mb-9 flex items-center gap-3"><span className="relative inline-block h-10 w-10"><span className="absolute inset-1.5 rotate-45 rounded-[3px] bg-teal" /><span className="absolute inset-[13px] rotate-45 rounded-[2px] bg-cyan" /></span><div><div className="text-[20px] font-bold leading-none">FinShield AI</div><div className="mt-1 text-[12.5px] text-cyan">Financial crime intelligence</div></div></div>
         <button onClick={() => go("overview")} className={`group relative mb-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${screen === "overview" ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
           {screen === "overview" && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-amber" />}
@@ -80,17 +90,27 @@ export default function App() {
           <div className="rounded-xl bg-white/8 p-3 text-[12.5px] leading-snug text-white/70">A person decides every consequential step. Nothing changes automatically.</div>
         </div>
       </aside>
-      <main className="relative flex min-w-0 flex-1 flex-col">
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-5 px-8 pt-5 pb-2">
           <div><h1 className="text-[27px] font-bold leading-none">{title}</h1><div className="mt-1 text-[13.5px] text-slate">{subtitle}</div></div>
           {screen !== "rolemap" && <div className="ml-8 hidden items-center gap-1.5 xl:flex">{STAGES.map((s, i) => (<div key={s.id} className="flex items-center gap-1.5"><button onClick={() => go(s.id)} className={`rounded-full px-3 py-1 text-[13px] font-bold transition ${i === cur ? "bg-navy text-white" : i < cur ? "bg-teal/15 text-teal" : "bg-white text-slate border border-[#CFE0EC]"}`}>{s.stage}</button>{i < 3 && <span className="h-[2px] w-5 rounded bg-[#B9D0E0]" />}</div>))}</div>}
           <div className="ml-auto flex items-center gap-3"><input value={q} onChange={(e) => { setQ(e.target.value); if (screen !== "queue") setScreen("queue"); }} placeholder="Search alert id" className="w-44 rounded-full border border-[#CFE0EC] bg-white px-4 py-1.5 text-[14px] outline-none focus:border-teal" /><Pill tone="outline">Synthetic demo data</Pill><Pill tone="navy">Reviewer: Investigator</Pill></div>
         </header>
-        <div key={screen + (sel ?? "")} className="fade-up min-h-0 flex-1 overflow-hidden px-8 pb-2 pt-3">
+        <div key={screen + (sel ?? "")} className="fade-up min-h-0 flex-1 overflow-y-auto px-8 pb-2 pt-3">
           <Suspense fallback={null}>
             {screen === "overview" && <OverviewScreen tick={tick} onGoDetect={() => go("queue")} />}
             {screen === "queue" && <QueueScreen tick={tick} open={open} q={q} />}
             {screen === "case" && sel && <CaseScreen id={sel} tick={tick} onSaved={(m) => { bump(); say(m); }} />}
+            {screen === "case" && !sel && (
+              <div className="flex min-h-[320px] items-center justify-center">
+                <EmptyState
+                  title="No alert selected"
+                  message="alerts.json has no alert available to open. Retry loading or pick an alert from the Detect queue."
+                  actionLabel="Retry Connect"
+                  onAction={() => go("case")}
+                />
+              </div>
+            )}
             {screen === "drift" && <DriftScreen />}
             {screen === "studio" && <StudioScreen tick={tick} onSendToGate={sendToGate} />}
             {screen === "gate" && <GateScreen tick={tick} proposedThreshold={proposal} onChange={(m) => { bump(); say(m); }} />}
