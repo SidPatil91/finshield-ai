@@ -20,9 +20,9 @@ export function RelatedRecordsCard({
   selNode: string | null; setSelNode: (s: string | null) => void; hop: boolean; setHop: (v: boolean) => void;
 }) {
   return (
-    <div className="card flex min-h-[400px] flex-1 flex-col p-4">
+    <div className="card flex min-h-[360px] flex-1 flex-col overflow-hidden p-4">
       <H n={1} right={<button onClick={() => setHop(!hop)} aria-expanded={hop} className={`rounded-full border px-3.5 py-1 text-[13px] font-bold transition ${hop ? "border-navy bg-navy text-white" : "border-teal text-teal hover:bg-mist"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}>{hop ? "Hide second hop" : "Expand second hop"}</button>}>Related records</H>
-      <div className="flex min-h-[300px] flex-1 flex-col"><Graph c={c} graphCase={graphCase} selNode={selNode} setSelNode={setSelNode} hop={hop} /></div>
+      <div className="flex min-h-0 flex-1 flex-col"><Graph c={c} graphCase={graphCase} selNode={selNode} setSelNode={setSelNode} hop={hop} /></div>
     </div>
   );
 }
@@ -145,8 +145,8 @@ export function ReasonsCard({ reasons }: { reasons: CaseDetail["reasons"] }) {
 
 export function EventsCard({ events, selNode, onSelectNode }: { events: EventRow[]; selNode: string | null; onSelectNode: (id: string | null) => void }) {
   return (
-    <div className="card flex min-h-0 flex-1 flex-col overflow-hidden p-4"><H n={5} right={<span className="text-[12px] font-normal text-slate">oldest first</span>}>Events in timestamp order</H>
-      <div className="relative min-h-0 flex-1 space-y-1.5 overflow-y-auto pl-5"><span className="absolute bottom-2 left-[7px] top-2 w-[2px] bg-[#CFE0EC]" />{events.map((e, i) => (<div key={i} onMouseEnter={() => onSelectNode(e.flagged ? null : e.to)} className={`relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-[14px] ${e.flagged ? "bg-amber/25 font-bold" : selNode === e.to ? "bg-ice" : ""}`}><span className={`absolute -left-[18px] h-3 w-3 rounded-full border-2 border-white ${e.flagged ? "bg-amber" : "bg-teal"}`} /><span className="w-10 font-bold text-slate tabular-nums">{e.step}</span><span className="w-[84px]">{e.type}</span><span className="w-[72px] tabular-nums">{money(e.amount)}</span><span className="text-slate">{e.from} to {e.to}</span></div>))}</div></div>
+    <div className="card p-4"><H n={5} right={<span className="text-[12px] font-normal text-slate">oldest first</span>}>Events in timestamp order</H>
+      <div className="relative min-h-[180px] max-h-[260px] space-y-1.5 overflow-y-auto pl-5"><span className="absolute bottom-2 left-[7px] top-2 w-[2px] bg-[#CFE0EC]" />{events.map((e, i) => (<div key={i} onMouseEnter={() => onSelectNode(e.flagged ? null : e.to)} className={`relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-[14px] ${e.flagged ? "bg-amber/25 font-bold" : selNode === e.to ? "bg-ice" : ""}`}><span className={`absolute -left-[18px] h-3 w-3 rounded-full border-2 border-white ${e.flagged ? "bg-amber" : "bg-teal"}`} /><span className="w-10 font-bold text-slate tabular-nums">{e.step}</span><span className="w-[84px]">{e.type}</span><span className="w-[72px] tabular-nums">{money(e.amount)}</span><span className="text-slate">{e.from} to {e.to}</span></div>))}</div></div>
   );
 }
 

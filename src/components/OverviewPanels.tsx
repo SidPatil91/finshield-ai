@@ -44,9 +44,9 @@ export function OverviewKpis({ d }: { d: OverviewData }) {
 
 export function ActivityCard({ d }: { d: OverviewData }) {
   return (
-    <div className="card flex min-h-0 flex-1 flex-col p-4">
+    <div className="card flex flex-col p-4">
       <H n={1} right={<span className="text-[12.5px] font-normal text-slate">24-step days · alerts.json</span>}>Activity over time</H>
-      <div className="min-h-[150px] flex-1">
+      <div className="h-[190px]">
         {d.activity.length === 0 ? (
           <div className="flex h-full items-center justify-center text-[14px] text-slate">No alerts to chart yet.</div>
         ) : (
@@ -83,9 +83,9 @@ export function ActivityCard({ d }: { d: OverviewData }) {
 
 export function RiskDistributionCard({ d }: { d: OverviewData }) {
   return (
-    <div className="card flex min-h-0 flex-1 flex-col p-4">
+    <div className="card flex flex-col p-4">
       <H n={2} right={<span className="text-[12.5px] font-normal text-slate">0.05 score bins</span>}>Risk distribution</H>
-      <div className="min-h-[150px] flex-1">
+      <div className="h-[190px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={d.riskBins} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
             <defs>
@@ -121,7 +121,7 @@ export function RiskDistributionCard({ d }: { d: OverviewData }) {
 export function DriftSummaryCard({ d }: { d: OverviewData }) {
   const dr = d.drift;
   return (
-    <div className="card flex min-h-0 flex-col p-4">
+    <div className="card flex flex-col p-4">
       <H n={3} right={<Pill tone="soft">statistics, not proof</Pill>}>Drift summary</H>
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-xl bg-mist px-2 py-2">
@@ -148,7 +148,7 @@ export function DriftSummaryCard({ d }: { d: OverviewData }) {
           <div className="mt-0.5 text-[12.5px] text-slate">{dr.worst.scope} · pairwise window comparison from drift.json</div>
         </div>
       )}
-      <div className="mt-3 min-h-[92px] flex-1">
+      <div className="mt-3 h-[110px]">
         {dr.trend.length === 0 ? (
           <div className="text-[13.5px] text-slate">No alert-rate days in drift.json.</div>
         ) : (
@@ -184,7 +184,7 @@ export function ModelMetricsCard({ d }: { d: OverviewData }) {
     { label: "PR-AUC", value: m?.pr_auc !== undefined ? m.pr_auc.toFixed(3) : "n/a" },
   ];
   return (
-    <div className="card flex min-h-0 flex-col p-4">
+    <div className="card flex flex-col p-4">
       <H n={4} right={<span className="text-[12.5px] font-normal text-slate">metrics.json</span>}>Model test metrics</H>
       <div className="text-[14px] font-bold">{primary?.name ?? "No model found"}</div>
       <div className="mb-2 text-[12.5px] leading-snug text-slate">{primary?.description ?? "metrics.json contains no model reports."}</div>

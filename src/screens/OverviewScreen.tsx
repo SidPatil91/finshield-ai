@@ -49,11 +49,11 @@ export default function OverviewScreen({ tick, onGoDetect }: { tick: number; onG
     <div className="flex h-full min-h-0 flex-col gap-4 overflow-auto pr-1">
       <div><RoleBadge stage="Overview" role="ML only in Detect · humans decide" /></div>
       <OverviewKpis d={data} />
-      <div className="grid min-h-[240px] flex-1 grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
         <ActivityCard d={data} />
         <RiskDistributionCard d={data} />
       </div>
-      <div className="grid min-h-[250px] flex-1 grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr]">
         <DriftSummaryCard d={data} />
         <ModelMetricsCard d={data} />
       </div>

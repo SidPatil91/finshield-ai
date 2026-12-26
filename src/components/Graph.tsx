@@ -74,7 +74,7 @@ export function Graph({
   const lk = c.links.find((l) => l.id === info?.id);
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
-      <svg ref={svg} viewBox="20 20 560 390" preserveAspectRatio="xMidYMid meet" className="min-h-[300px] w-full flex-1 touch-none select-none" onPointerMove={move} onPointerUp={() => (drag.current = null)} onPointerLeave={() => (drag.current = null)}>
+      <svg ref={svg} viewBox="20 20 560 390" preserveAspectRatio="xMidYMid meet" className="min-h-0 w-full flex-1 touch-none select-none" onPointerMove={move} onPointerUp={() => (drag.current = null)} onPointerLeave={() => (drag.current = null)}>
         <defs><radialGradient id="cg"><stop offset="0%" stopColor="#F2A33A" /><stop offset="100%" stopColor="#E08A1A" /></radialGradient></defs>
         {vis.map((n) => {
           const p = n.parent ? vis.find((x) => x.id === n.parent) ?? { x: cx, y: cy } : { x: cx, y: cy };
@@ -111,7 +111,7 @@ export function Graph({
           );
         })}
       </svg>
-      <div className="flex min-h-[46px] items-center gap-2 rounded-xl bg-mist px-4 py-1.5 text-[13.5px]">
+      <div className="flex shrink-0 items-center gap-2 rounded-xl bg-mist px-4 py-1.5 text-[13.5px]">
         {info ? (
           <>
             <b>{info.id}</b>

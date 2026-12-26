@@ -58,11 +58,11 @@ function Requirement({ ok, children }: { ok: boolean; children: ReactNode }) {
     <li className={`flex items-start gap-2 ${ok ? "text-teal" : "text-slate"}`}>
       <span
         aria-hidden="true"
-        className={`mt-[1px] inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-          ok ? "bg-teal text-white" : "border border-[#9FB8CB] bg-white text-transparent"
+        className={`mt-[1px] inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${
+          ok ? "bg-teal text-white" : "border border-[#9FB8CB] bg-mist text-[#5C7893]"
         }`}
       >
-        ✓
+        {ok ? "✓" : "•"}
       </span>
       <span>
         <span className="sr-only">{ok ? "Met: " : "Not met: "}</span>
@@ -450,7 +450,7 @@ export function TrustGatePanel({
   const reasonOk = trimmedReason.length >= 5;
   const alreadyCurrent = Math.abs(t - cur) < 0.0001;
   const canApprove = roleOk && replayViewed && reasonOk && !alreadyCurrent && !decided;
-  const canReject = roleOk && replayViewed && !alreadyCurrent && !decided;
+  const canReject = roleOk && reasonOk && !alreadyCurrent && !decided;
 
   const setReason = (value: string) => setReasonDraft({ key: proposalKey, value });
   const setError = (message: string) => setErrorDraft({ key: proposalKey, message });
@@ -495,8 +495,8 @@ export function TrustGatePanel({
       setError("Select the Model-risk reviewer role before rejecting.");
       return;
     }
-    if (!replayViewed) {
-      setError(`Confirm that you viewed the replay for proposal ${f2(t)} before rejecting.`);
+    if (!reasonOk) {
+      setError("Enter a typed reason of at least 5 characters before rejecting.");
       return;
     }
     openDialog("reject");
@@ -511,7 +511,7 @@ export function TrustGatePanel({
     }
     if (decision === "reject" && !canReject) {
       openDialog(null);
-      setError("The rejection requirements are no longer met. Check the role and replay confirmation.");
+      setError("The rejection requirements are no longer met. Check the role and typed reason.");
       return;
     }
     setBusy(true);
@@ -629,7 +629,7 @@ export function TrustGatePanel({
 
       <div className="mt-3 rounded-xl border border-[#CFE0EC] p-3">
         <label htmlFor={reasonId} className="flex flex-col gap-1 text-[13px] font-bold text-slate">
-          Decision reason {roleOk ? "(required to approve)" : ""}
+          Decision reason (required to approve or reject)
           <textarea
             id={reasonId}
             value={reason}
@@ -659,7 +659,7 @@ export function TrustGatePanel({
         <ul id={requirementsId} className="mt-2 grid gap-1 text-[12.5px] leading-snug">
           <Requirement ok={roleOk}>Acting role is Model-risk reviewer.</Requirement>
           <Requirement ok={replayViewed}>Replay viewed for this proposal ({f2(t)}).</Requirement>
-          <Requirement ok={reasonOk}>Typed reason has at least 5 characters.</Requirement>
+          <Requirement ok={reasonOk}>Typed reason has at least 5 characters (required to approve or reject).</Requirement>
         </ul>
 
         {decided && (
