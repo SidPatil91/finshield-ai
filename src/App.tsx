@@ -7,9 +7,10 @@ const QueueScreen = lazy(() => import("./screens/QueueScreen"));
 const CaseScreen = lazy(() => import("./screens/CaseScreen"));
 const DriftScreen = lazy(() => import("./screens/DriftScreen"));
 const GateScreen = lazy(() => import("./screens/GateScreen"));
+const StudioScreen = lazy(() => import("./screens/ThresholdStudioScreen"));
 const RoleMapScreen = lazy(() => import("./screens/RoleMapScreen"));
 
-type Screen = "overview" | "queue" | "case" | "drift" | "gate" | "rolemap";
+type Screen = "overview" | "queue" | "case" | "drift" | "studio" | "gate" | "rolemap";
 const STAGES: { id: Screen; stage: string; label: string }[] = [
   { id: "queue", stage: "Detect", label: "Alert queue" }, { id: "case", stage: "Connect", label: "Case investigation" },
   { id: "drift", stage: "Monitor", label: "Drift monitor" }, { id: "gate", stage: "Feedback", label: "Ledger and Trust Gate" },
@@ -27,18 +28,26 @@ const TOUR: { screen: Screen; title: string; text: string }[] = [
 export default function App() {
   const [screen, setScreen] = useState<Screen>("overview"); const [sel, setSel] = useState<string | null>(null);
   const [tick, setTick] = useState(0); const [tour, setTour] = useState<number | null>(null); const [toast, setToast] = useState(""); const [q, setQ] = useState("");
+  const [proposal, setProposal] = useState<{ value: number; nonce: number } | null>(null);
   const bump = () => setTick((t) => t + 1);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2600); };
   const open = (id: string) => { setSel(id); setScreen("case"); };
   const go = async (s: Screen) => { if (s === "case" && !sel) { const al = await api.getAlerts(); setSel(al[0].id); } setScreen(s); };
   const goTour = async (i: number) => { setTour(i); await go(TOUR[i].screen); };
+  const sendToGate = (value: number) => {
+    setProposal((p) => ({ value, nonce: (p?.nonce ?? 0) + 1 }));
+    setScreen("gate");
+    say(`Proposed threshold ${value.toFixed(2)} sent to Trust Gate for human review.`);
+  };
   const cur = STAGES.findIndex((s) => s.id === screen);
-  const title = screen === "rolemap" ? "AI Role Map" : cur === -1 ? "Overview" : STAGES[cur].label;
+  const title = screen === "rolemap" ? "AI Role Map" : screen === "studio" ? "Threshold Studio" : cur === -1 ? "Overview" : STAGES[cur].label;
   const subtitle = screen === "rolemap"
     ? "Where ML is used and how the model is documented · model_card.json"
-    : cur === -1
-      ? "Whole workflow at a glance · synthetic demo data"
-      : `Stage ${cur + 1} of 4 · ${STAGES[cur].stage}`;
+    : screen === "studio"
+      ? "Cost & capacity trade-off · user assumptions · sends proposal to Trust Gate"
+      : cur === -1
+        ? "Whole workflow at a glance · synthetic demo data"
+        : `Stage ${cur + 1} of 4 · ${STAGES[cur].stage}`;
   return (
     <div className="flex h-full">
       <aside className="flex w-[250px] shrink-0 flex-col bg-navy p-5 text-white">
@@ -55,7 +64,12 @@ export default function App() {
             <span className={screen === s.id ? "text-amber" : "text-cyan"}><Ico n={s.id} /></span>
             <span><span className="block text-[11.5px] font-bold uppercase tracking-wider text-white/50">{i + 1} · {s.stage}</span><span className="block text-[15px] font-bold leading-tight">{s.label}</span></span>
           </button>))}</nav>
-        <button onClick={() => go("rolemap")} className={`group relative mt-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${screen === "rolemap" ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
+        <button onClick={() => go("studio")} className={`group relative mt-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${screen === "studio" ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
+          {screen === "studio" && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-amber" />}
+          <span className={screen === "studio" ? "text-amber" : "text-cyan"}><Ico n="gate" /></span>
+          <span><span className="block text-[11.5px] font-bold uppercase tracking-wider text-white/50">Governance</span><span className="block text-[15px] font-bold leading-tight">Threshold Studio</span></span>
+        </button>
+        <button onClick={() => go("rolemap")} className={`group relative mt-1.5 flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${screen === "rolemap" ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
           {screen === "rolemap" && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-amber" />}
           <span className={screen === "rolemap" ? "text-amber" : "text-cyan"}><Ico n="rolemap" /></span>
           <span><span className="block text-[11.5px] font-bold uppercase tracking-wider text-white/50">Reference</span><span className="block text-[15px] font-bold leading-tight">AI Role Map</span></span>
@@ -78,7 +92,8 @@ export default function App() {
             {screen === "queue" && <QueueScreen tick={tick} open={open} q={q} />}
             {screen === "case" && sel && <CaseScreen id={sel} tick={tick} onSaved={(m) => { bump(); say(m); }} />}
             {screen === "drift" && <DriftScreen />}
-            {screen === "gate" && <GateScreen tick={tick} onChange={(m) => { bump(); say(m); }} />}
+            {screen === "studio" && <StudioScreen tick={tick} onSendToGate={sendToGate} />}
+            {screen === "gate" && <GateScreen tick={tick} proposedThreshold={proposal} onChange={(m) => { bump(); say(m); }} />}
             {screen === "rolemap" && <RoleMapScreen />}
           </Suspense>
         </div>
