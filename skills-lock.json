@@ -1,0 +1,89 @@
+{
+  "skills": {
+    "better-accessibility": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "c2abc1bad387f7ba4a051b7fa0c7afb5fedda8a87e75c30388747b5713eb1ea5",
+      "skillPath": "skills/better-accessibility/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "better-colors": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "d39783d5ae1d113949c09575ee16d3b0b3bcce91e1f8e663b4691dbeb0df3e66",
+      "skillPath": "skills/better-colors/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "better-layout": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "2bcdf0641323b0660b1e2b0691b764ae5e8cd98f44c6ccfa05fa1d21e48bdff4",
+      "skillPath": "skills/better-layout/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "better-motion": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "0054b4a6ba14cf7b8827d1e8fb8330e9627621e1e4990b70c3e132dd70bbde75",
+      "skillPath": "skills/better-motion/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "better-typography": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "e8ef58f4e0cefdd8861cda30d3b1fc69907ee6144a00be398843b76a0962d17e",
+      "skillPath": "skills/better-typography/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "better-ui": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "29a8d6b6a3a50c28caa0caabbf94cbd1b542566a275567a219cdd29d1e36a818",
+      "skillPath": "skills/better-ui/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "better-writing": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "42090d5cf8a45f9981f7637635c7bd684e2de4d96c422f30ed6cd35f70b0400c",
+      "skillPath": "skills/better-writing/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "interface-review": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "8b12f35c5ba192e321f6857beb795848597be821457b763d535bf8d6198e7460",
+      "skillPath": "skills/interface-review/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "react-vite-best-practices": {
+      "commit": "a57920e5dc3d460335677758a92ec7da0f5bb862",
+      "computedHash": "6c2a25b12b20cd6e30e9b3e2ac2f7c0c7956d1130ca1c04d57318ba8436dabb4",
+      "skillPath": "skills/react-vite-best-practices/SKILL.md",
+      "source": "AsyrafHussin/agent-skills",
+      "sourceType": "github"
+    },
+    "state-machine": {
+      "commit": "fbe6ed9e134a8179a079e416c3111af30b0c13f5",
+      "computedHash": "31898ab11a1af0f3c291783bb14ab55a3e9b06bc38abfa0f220caecda63dfbd0",
+      "skillPath": "skills/state-machine/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "tailwind-best-practices": {
+      "commit": "a57920e5dc3d460335677758a92ec7da0f5bb862",
+      "computedHash": "794b0cd3c29720df6f6d9e1f0c8609e170c0daa95bdbf1effee393366e36d19d",
+      "skillPath": "skills/tailwind-best-practices/SKILL.md",
+      "source": "AsyrafHussin/agent-skills",
+      "sourceType": "github"
+    },
+    "typescript-react-patterns": {
+      "commit": "a57920e5dc3d460335677758a92ec7da0f5bb862",
+      "computedHash": "c6da6cddbfc7fd767166716efe7540a04bcb453ebfec704d85ed34eb93215090",
+      "skillPath": "skills/typescript-react-patterns/SKILL.md",
+      "source": "AsyrafHussin/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
