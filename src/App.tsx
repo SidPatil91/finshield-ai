@@ -2,12 +2,14 @@ import { lazy, Suspense, useState } from "react";
 import * as api from "./api";
 import { Ico, Pill } from "./components/ui";
 
+const OverviewScreen = lazy(() => import("./screens/OverviewScreen"));
 const QueueScreen = lazy(() => import("./screens/QueueScreen"));
 const CaseScreen = lazy(() => import("./screens/CaseScreen"));
 const DriftScreen = lazy(() => import("./screens/DriftScreen"));
 const GateScreen = lazy(() => import("./screens/GateScreen"));
+const RoleMapScreen = lazy(() => import("./screens/RoleMapScreen"));
 
-type Screen = "queue" | "case" | "drift" | "gate";
+type Screen = "overview" | "queue" | "case" | "drift" | "gate" | "rolemap";
 const STAGES: { id: Screen; stage: string; label: string }[] = [
   { id: "queue", stage: "Detect", label: "Alert queue" }, { id: "case", stage: "Connect", label: "Case investigation" },
   { id: "drift", stage: "Monitor", label: "Drift monitor" }, { id: "gate", stage: "Feedback", label: "Ledger and Trust Gate" },
@@ -23,7 +25,7 @@ const TOUR: { screen: Screen; title: string; text: string }[] = [
 ];
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("queue"); const [sel, setSel] = useState<string | null>(null);
+  const [screen, setScreen] = useState<Screen>("overview"); const [sel, setSel] = useState<string | null>(null);
   const [tick, setTick] = useState(0); const [tour, setTour] = useState<number | null>(null); const [toast, setToast] = useState(""); const [q, setQ] = useState("");
   const bump = () => setTick((t) => t + 1);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2600); };
@@ -31,10 +33,21 @@ export default function App() {
   const go = async (s: Screen) => { if (s === "case" && !sel) { const al = await api.getAlerts(); setSel(al[0].id); } setScreen(s); };
   const goTour = async (i: number) => { setTour(i); await go(TOUR[i].screen); };
   const cur = STAGES.findIndex((s) => s.id === screen);
+  const title = screen === "rolemap" ? "AI Role Map" : cur === -1 ? "Overview" : STAGES[cur].label;
+  const subtitle = screen === "rolemap"
+    ? "Where ML is used and how the model is documented · model_card.json"
+    : cur === -1
+      ? "Whole workflow at a glance · synthetic demo data"
+      : `Stage ${cur + 1} of 4 · ${STAGES[cur].stage}`;
   return (
     <div className="flex h-full">
       <aside className="flex w-[250px] shrink-0 flex-col bg-navy p-5 text-white">
         <div className="mb-9 flex items-center gap-3"><span className="relative inline-block h-10 w-10"><span className="absolute inset-1.5 rotate-45 rounded-[3px] bg-teal" /><span className="absolute inset-[13px] rotate-45 rounded-[2px] bg-cyan" /></span><div><div className="text-[20px] font-bold leading-none">FinShield AI</div><div className="mt-1 text-[12.5px] text-cyan">Financial crime intelligence</div></div></div>
+        <button onClick={() => go("overview")} className={`group relative mb-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${screen === "overview" ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
+          {screen === "overview" && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-amber" />}
+          <span className={screen === "overview" ? "text-amber" : "text-cyan"}><Ico n="overview" /></span>
+          <span><span className="block text-[11.5px] font-bold uppercase tracking-wider text-white/50">Start here</span><span className="block text-[15px] font-bold leading-tight">Overview</span></span>
+        </button>
         <div className="mb-2 text-[12px] uppercase tracking-[2px] text-white/50">Workflow</div>
         <nav className="flex flex-col gap-1.5">{STAGES.map((s, i) => (
           <button key={s.id} onClick={() => go(s.id)} className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${screen === s.id ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
@@ -42,6 +55,11 @@ export default function App() {
             <span className={screen === s.id ? "text-amber" : "text-cyan"}><Ico n={s.id} /></span>
             <span><span className="block text-[11.5px] font-bold uppercase tracking-wider text-white/50">{i + 1} · {s.stage}</span><span className="block text-[15px] font-bold leading-tight">{s.label}</span></span>
           </button>))}</nav>
+        <button onClick={() => go("rolemap")} className={`group relative mt-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${screen === "rolemap" ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"}`}>
+          {screen === "rolemap" && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-amber" />}
+          <span className={screen === "rolemap" ? "text-amber" : "text-cyan"}><Ico n="rolemap" /></span>
+          <span><span className="block text-[11.5px] font-bold uppercase tracking-wider text-white/50">Reference</span><span className="block text-[15px] font-bold leading-tight">AI Role Map</span></span>
+        </button>
         <div className="mt-auto space-y-2.5">
           <button onClick={() => goTour(0)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber px-3 py-3 text-[15px] font-bold text-navy shadow-lg transition hover:brightness-105"><Ico n="play" />Guided demo</button>
           <button onClick={async () => { await api.resetDemo(); setSel(null); setScreen("queue"); setTour(null); bump(); say("Demo reset"); }} className="w-full rounded-xl border border-white/30 px-3 py-2 text-[14px] font-bold text-white/90 hover:bg-white/10">Reset demo</button>
@@ -50,16 +68,18 @@ export default function App() {
       </aside>
       <main className="relative flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-5 px-8 pt-5 pb-2">
-          <div><h1 className="text-[27px] font-bold leading-none">{STAGES[cur].label}</h1><div className="mt-1 text-[13.5px] text-slate">Stage {cur + 1} of 4 · {STAGES[cur].stage}</div></div>
-          <div className="ml-8 hidden items-center gap-1.5 xl:flex">{STAGES.map((s, i) => (<div key={s.id} className="flex items-center gap-1.5"><button onClick={() => go(s.id)} className={`rounded-full px-3 py-1 text-[13px] font-bold transition ${i === cur ? "bg-navy text-white" : i < cur ? "bg-teal/15 text-teal" : "bg-white text-slate border border-[#CFE0EC]"}`}>{s.stage}</button>{i < 3 && <span className="h-[2px] w-5 rounded bg-[#B9D0E0]" />}</div>))}</div>
+          <div><h1 className="text-[27px] font-bold leading-none">{title}</h1><div className="mt-1 text-[13.5px] text-slate">{subtitle}</div></div>
+          {screen !== "rolemap" && <div className="ml-8 hidden items-center gap-1.5 xl:flex">{STAGES.map((s, i) => (<div key={s.id} className="flex items-center gap-1.5"><button onClick={() => go(s.id)} className={`rounded-full px-3 py-1 text-[13px] font-bold transition ${i === cur ? "bg-navy text-white" : i < cur ? "bg-teal/15 text-teal" : "bg-white text-slate border border-[#CFE0EC]"}`}>{s.stage}</button>{i < 3 && <span className="h-[2px] w-5 rounded bg-[#B9D0E0]" />}</div>))}</div>}
           <div className="ml-auto flex items-center gap-3"><input value={q} onChange={(e) => { setQ(e.target.value); if (screen !== "queue") setScreen("queue"); }} placeholder="Search alert id" className="w-44 rounded-full border border-[#CFE0EC] bg-white px-4 py-1.5 text-[14px] outline-none focus:border-teal" /><Pill tone="outline">Synthetic demo data</Pill><Pill tone="navy">Reviewer: Investigator</Pill></div>
         </header>
         <div key={screen + (sel ?? "")} className="fade-up min-h-0 flex-1 overflow-hidden px-8 pb-2 pt-3">
           <Suspense fallback={null}>
+            {screen === "overview" && <OverviewScreen tick={tick} onGoDetect={() => go("queue")} />}
             {screen === "queue" && <QueueScreen tick={tick} open={open} q={q} />}
             {screen === "case" && sel && <CaseScreen id={sel} tick={tick} onSaved={(m) => { bump(); say(m); }} />}
             {screen === "drift" && <DriftScreen />}
             {screen === "gate" && <GateScreen tick={tick} onChange={(m) => { bump(); say(m); }} />}
+            {screen === "rolemap" && <RoleMapScreen />}
           </Suspense>
         </div>
         <footer className="px-8 py-2.5 text-[12.5px] text-slate">An anomaly, a graph link or a drift signal is a reason to investigate, never proof of financial crime.</footer>

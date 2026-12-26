@@ -1,24 +1,134 @@
-import { Kpi } from "../components/Kpi";
+import { useEffect, useState } from "react";
+import { DetectFiltersBar, DetectTable, ModelSelectorPanel, RuleSettingsPanel } from "../components/DetectPanels";
+import { ModelComparisonPanel } from "../components/ModelComparisonPanel";
 import { LiveScoring, ScoreDistribution } from "../components/QueuePanels";
-import { QueueTable } from "../components/QueueTable";
-import { C } from "../components/ui";
-import { useQueue } from "../hooks/useQueue";
+import { EmptyState, ErrorState, LoadingState, RoleBadge } from "../components/ui";
+import { buildCsv, downloadCsv, useDetect } from "../hooks/useDetect";
+import { useLiveScoring } from "../hooks/useLiveScoring";
+import { useModelComparison } from "../hooks/useModelComparison";
 
 export default function QueueScreen({ tick, open, q }: { tick: number; open: (id: string) => void; q: string }) {
-  const { al, lg, th, sc, bandF, setBandF, live } = useQueue(tick);
-  if (!al || !lg || th === null || !sc) return null;
-  const list = al.filter((a) => (bandF === "All" || a.band === bandF) && a.id.toLowerCase().includes(q.toLowerCase()));
-  const spark = (k: number) => Array.from({ length: 10 }, (_, i) => ({ v: 4 + ((i * 7 + k * 5) % 9) + i * (k === 2 ? 0.8 : 0.3) }));
-  const bins = Array.from({ length: 10 }, (_, i) => { const lo = 0.5 + i * 0.05; return { b: lo.toFixed(2), n: sc.filter((x) => x >= lo && x < lo + 0.05).length, hot: lo + 0.0001 >= th }; });
-  return (
-    <div className="grid h-full grid-cols-[1fr_350px] gap-5">
-      <div className="flex min-h-0 flex-col gap-4">
-        <div className="grid grid-cols-4 gap-4"><Kpi label="In queue" value={al.length} data={spark(1)} color={C.teal} sub="above threshold" /><Kpi label="Awaiting review" value={al.filter((a) => a.status === "New").length} data={spark(2)} color={C.amber} sub="needs a person" /><Kpi label="Reviewed" value={lg.total} data={spark(3)} color={C.blue} sub="in the audit ledger" /><div className="card p-4"><div className="text-[13px] font-bold uppercase tracking-wider text-slate">Threshold</div><div className="mt-1 text-[34px] font-bold leading-none">{th.toFixed(2)}</div><div className="mt-1 text-[13px] text-slate">changed only via Trust Gate</div></div></div>
-        <QueueTable list={list} bandF={bandF} onBandFChange={setBandF} onOpen={open} />
+  const {
+    state, reload, data, accounts, accountsLoading, modelNames, setModelName,
+    filters, patchFilters, resetFilters, rules, patchRules, resetRules,
+  } = useDetect(tick);
+  const live = useLiveScoring();
+  const comparison = useModelComparison();
+  const [exportNote, setExportNote] = useState("");
+
+  useEffect(() => {
+    if (q.trim() !== "") patchFilters({ query: q });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
+  if (state.status === "loading") {
+    return <LoadingState label="Loading alerts, model metrics and threshold…" />;
+  }
+
+  if (state.status === "error") {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <ErrorState title="Detect could not load its data" message={state.message} onRetry={reload} />
       </div>
-      <div className="flex min-h-0 flex-col gap-4">
-        <LiveScoring live={live} threshold={th} />
-        <ScoreDistribution bins={bins} threshold={th} />
+    );
+  }
+
+  if (!data) return null;
+
+  if (data.allCount === 0) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <EmptyState
+          title="No alerts in the queue"
+          message={`alerts.json returned no rows at or above threshold ${data.threshold.toFixed(2)}. Reset the demo or lower the threshold through Trust Gate, then reload.`}
+          actionLabel="Retry loading"
+          onAction={reload}
+        />
+      </div>
+    );
+  }
+
+  const onExport = () => {
+    if (!data) return;
+    const csv = buildCsv(data.rows, accounts, data.threshold);
+    const modelPart = (data.activeModel?.name ?? "alerts").replace(/[^a-zA-Z0-9_-]+/g, "-");
+    downloadCsv(`finshield-detect-${modelPart}-${data.rows.length}-rows.csv`, csv);
+    setExportNote(`Exported ${data.rows.length} row${data.rows.length === 1 ? "" : "s"} to CSV.`);
+  };
+
+  return (
+    <div className="grid h-full min-h-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="flex min-h-0 flex-col gap-3">
+        <div><RoleBadge stage="Detect" role="ML" /></div>
+        <DetectFiltersBar
+          filters={filters}
+          onPatch={(patch) => {
+            patchFilters(patch);
+            setExportNote("");
+          }}
+          onReset={() => {
+            resetFilters();
+            setExportNote("");
+          }}
+          data={data}
+          accountsLoading={accountsLoading}
+        />
+        <DetectTable
+          rows={data.rows}
+          total={data.rows.length}
+          allCount={data.allCount}
+          accounts={accounts}
+          accountsLoading={accountsLoading}
+          threshold={data.threshold}
+          onOpen={open}
+          onResetFilters={resetFilters}
+          onExport={onExport}
+          exportNote={exportNote}
+        />
+      </div>
+      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-1">
+        <ModelSelectorPanel
+          names={modelNames}
+          activeName={data.activeModel?.name ?? ""}
+          onSelect={(name) => {
+            setModelName(name);
+            setExportNote("");
+          }}
+          active={data.activeModel}
+          primaryModel={data.primaryModel}
+        />
+        {comparison.state.status === "loading" && (
+          <div className="card h-[180px] animate-pulse bg-mist/70" role="status" aria-label="Loading model comparison" />
+        )}
+        {comparison.state.status === "error" && (
+          <div className="card p-4" role="alert">
+            <div className="text-[14px] font-bold text-navy">Model comparison could not load</div>
+            <p className="mt-1 text-[12.5px] leading-snug text-slate">{comparison.state.message}</p>
+            <button
+              onClick={comparison.reload}
+              className="mt-2 rounded-lg bg-navy px-3 py-1.5 text-[12.5px] font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              Retry loading
+            </button>
+          </div>
+        )}
+        {comparison.state.status === "ready" && comparison.data && (
+          <ModelComparisonPanel data={comparison.data} />
+        )}
+        <RuleSettingsPanel
+          rules={rules}
+          onPatch={(patch) => {
+            patchRules(patch);
+            setExportNote("");
+          }}
+          onReset={() => {
+            resetRules();
+            setExportNote("");
+          }}
+          excluded={data.rulesExcluded}
+        />
+        <ScoreDistribution bins={data.scoreBins} threshold={data.threshold} />
+        <LiveScoring live={live} threshold={data.threshold} />
       </div>
     </div>
   );
