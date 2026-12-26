@@ -21,7 +21,7 @@ export function RelatedRecordsCard({
 }) {
   return (
     <div className="card flex min-h-[400px] flex-1 flex-col p-4">
-      <H n={2} right={<button onClick={() => setHop(!hop)} aria-expanded={hop} className={`rounded-full border px-3.5 py-1 text-[13px] font-bold transition ${hop ? "border-navy bg-navy text-white" : "border-teal text-teal hover:bg-mist"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}>{hop ? "Hide second hop" : "Expand second hop"}</button>}>Related records</H>
+      <H n={1} right={<button onClick={() => setHop(!hop)} aria-expanded={hop} className={`rounded-full border px-3.5 py-1 text-[13px] font-bold transition ${hop ? "border-navy bg-navy text-white" : "border-teal text-teal hover:bg-mist"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}>{hop ? "Hide second hop" : "Expand second hop"}</button>}>Related records</H>
       <div className="flex min-h-[300px] flex-1 flex-col"><Graph c={c} graphCase={graphCase} selNode={selNode} setSelNode={setSelNode} hop={hop} /></div>
     </div>
   );
@@ -57,6 +57,29 @@ function buildStory(c: CaseDetail, graphCase: GraphCase | null): string[] {
   }
   sentences.push("These links are evidence for the investigator, not proof of fraud.");
   return sentences.slice(0, 5);
+}
+
+export function buildReviewerNote(c: CaseDetail, graphCase: GraphCase | null): string {
+  const a = c.alert;
+  const top = [...c.reasons]
+    .sort((x, y) => y.weight - x.weight || x.text.localeCompare(y.text))
+    .slice(0, 2);
+  const reasonPart = top.length > 0
+    ? top.map((r) => `${r.text} (${r.weight}% weight)`).join("; ")
+    : "no reason codes were exported";
+  const opening = `Alert ${a.id} (${a.type} ${money(a.amount)}, risk ${a.riskScore.toFixed(2)}, ${a.band} band) is flagged with top model reasons: ${reasonPart}.`;
+  const edges = graphCase
+    ? [...graphCase.edges].sort((x, y) => x.step - y.step || x.source.localeCompare(y.source) || x.target.localeCompare(y.target))
+    : [];
+  if (!graphCase || graphCase.nodes.length === 0) {
+    return `${opening} graph.json returned no linked records for this alert, so this draft relies on the model reasons alone; links are evidence for review, not proof of fraud.`;
+  }
+  const synthetic = graphCase.nodes.filter((n) => n.synthetic).length;
+  const first = edges[0];
+  const linkPart = first
+    ? `starting with a step ${first.step} ${first.type} of ${money(first.amount)} from ${first.source} to ${first.target}`
+    : "with no edges exported";
+  return `${opening} graph.json adds ${graphCase.nodes.length} node${graphCase.nodes.length === 1 ? "" : "s"} and ${edges.length} edge${edges.length === 1 ? "" : "s"}, ${linkPart}${synthetic > 0 ? `, including ${synthetic} synthetic device${synthetic === 1 ? "" : "s"}` : ""}; these links are leads, not proof of fraud.`;
 }
 
 export function CaseStoryCard({ c, graphCase }: { c: CaseDetail; graphCase: GraphCase | null }) {
@@ -99,7 +122,7 @@ export function SimilarCasesStrip({ similar }: { similar: SimilarCase[] | null }
 
 export function ReasonsCard({ reasons }: { reasons: CaseDetail["reasons"] }) {
   return (
-    <div className="card p-4"><H n={1} right={<span className="text-[12px] font-normal text-slate">relative influence, illustrative</span>}>Why flagged</H>
+    <div className="card p-4"><H n={2} right={<span className="text-[12px] font-normal text-slate">relative influence, illustrative</span>}>Why flagged</H>
       {reasons.map((r) => (<div key={r.text} className="mb-2.5"><div className="mb-1 flex justify-between gap-3 text-[14.5px]"><span>{r.text}</span><b className="tabular-nums">{r.weight}%</b></div><div className="h-2 rounded-full bg-mist"><div className="h-2 rounded-full bg-amber transition-all duration-700" style={{ width: `${r.weight * 1.6}%` }} /></div></div>))}</div>
   );
 }
@@ -111,10 +134,11 @@ export function EventsCard({ events, selNode, onSelectNode }: { events: EventRow
   );
 }
 
-export function OutcomeCard({ outcomes, out, note, onOutChange, onNoteChange, onSave, saveDisabled }: { outcomes: Outcome[]; out: Outcome | null; note: string; onOutChange: (o: Outcome) => void; onNoteChange: (n: string) => void; onSave: () => Promise<void>; saveDisabled: boolean }) {
+export function OutcomeCard({ outcomes, out, note, onOutChange, onNoteChange, onDraftNote, onSave, saveDisabled }: { outcomes: Outcome[]; out: Outcome | null; note: string; onOutChange: (o: Outcome) => void; onNoteChange: (n: string) => void; onDraftNote: () => void; onSave: () => Promise<void>; saveDisabled: boolean }) {
   return (
     <div className="card p-4"><H n={4}>Record outcome</H>
-      <div className="mb-3 flex gap-2">{outcomes.map((o) => <button key={o} onClick={() => onOutChange(o)} aria-pressed={out === o} className={`rounded-full border px-4 py-1.5 text-[14px] font-bold transition ${out === o ? "border-navy bg-navy text-white" : "border-teal text-teal hover:bg-mist"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}>{o}</button>)}</div>
-      <div className="flex gap-3"><input value={note} onChange={(e) => onNoteChange(e.target.value)} placeholder="Reviewer note" aria-label="Reviewer note" className="flex-1 rounded-xl border border-[#CFE0EC] px-3 py-2 text-[15px] outline-none focus:border-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal" /><button disabled={saveDisabled} onClick={onSave} className="rounded-xl bg-teal px-5 py-2 text-[15px] font-bold text-white transition hover:brightness-110 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">Save to ledger</button></div></div>
+      <div className="mb-3 flex gap-2">{outcomes.map((o) => <button key={o} type="button" onClick={() => onOutChange(o)} aria-pressed={out === o} className={`rounded-full border px-4 py-1.5 text-[14px] font-bold transition ${out === o ? "border-navy bg-navy text-white" : "border-teal text-teal hover:bg-mist"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}>{o}</button>)}</div>
+      <div className="flex flex-wrap gap-3"><input value={note} onChange={(e) => onNoteChange(e.target.value)} placeholder="Reviewer note" aria-label="Reviewer note" className="min-w-[200px] flex-1 rounded-xl border border-[#CFE0EC] px-3 py-2 text-[15px] outline-none focus:border-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal" /><button type="button" onClick={onDraftNote} className="min-h-[40px] cursor-pointer rounded-xl border-2 border-teal px-4 py-2 text-[14px] font-bold text-teal transition hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">Draft reviewer note from evidence</button><button type="button" disabled={saveDisabled} onClick={onSave} className="rounded-xl bg-teal px-5 py-2 text-[15px] font-bold text-white transition hover:brightness-110 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">Save to ledger</button></div>
+      <p className="mt-2 text-[12px] text-slate">Draft is template-composed from the top model reasons and graph.json links. Edit it before saving.</p></div>
   );
 }

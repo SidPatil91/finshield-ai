@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import * as api from "../api";
-import { CaseHeader, CaseStoryCard, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard, SimilarCasesStrip } from "../components/CasePanels";
+import { CaseHeader, CaseStoryCard, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard, SimilarCasesStrip, buildReviewerNote } from "../components/CasePanels";
 import { ErrorState, EmptyState, LoadingState, RoleBadge } from "../components/ui";
 import { useGraphCase, useSimilarCases } from "../hooks/useCase";
 import { stateSummary, useLedger } from "../hooks/useLedger";
@@ -83,6 +83,7 @@ export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: nu
             note={note}
             onOutChange={setOut}
             onNoteChange={setNote}
+            onDraftNote={() => setNote(buildReviewerNote(c, graphCase))}
             saveDisabled={!out}
             onSave={async () => {
               await api.saveOutcome(id, out!, note);

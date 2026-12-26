@@ -97,7 +97,7 @@ export default function GateScreen({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <RoleBadge stage="Feedback" role="human" />
         <span className="text-[12.5px] text-slate">
@@ -109,8 +109,8 @@ export default function GateScreen({
           </span>
         )}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto pr-1 xl:grid-cols-[1.05fr_1fr] xl:overflow-hidden">
-        <div className="flex min-h-0 flex-col gap-4 xl:overflow-y-auto xl:pr-1">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
           <ReviewerOutcomeForm
             alerts={alerts ?? []}
             latestByAlert={ledger.latestByAlert}
@@ -137,7 +137,7 @@ export default function GateScreen({
             }}
           />
         </div>
-        <div className="flex min-h-0 flex-col gap-4 xl:overflow-y-auto xl:pr-1">
+        <div className="flex min-w-0 flex-col gap-4">
           <TrustGatePanel
             cur={current}
             t={t}

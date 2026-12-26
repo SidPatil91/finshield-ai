@@ -273,7 +273,7 @@ export function LedgerOverviewPanel({
   return (
     <div className="card p-4">
       <H
-        n={2}
+        n={3}
         right={
           <span className="text-[13px] font-normal text-slate tabular-nums">
             {summary.resolved} resolved of {summary.total} tracked
@@ -358,8 +358,8 @@ export function LedgerTablePanel({
 }) {
   const newestFirst = [...entries].reverse();
   return (
-    <div className="card flex min-h-0 flex-col p-4">
-      <H right={<span className="text-[12.5px] font-normal text-slate">newest first · read-only</span>}>
+    <div className="card min-w-0 p-4">
+      <H n={4} right={<span className="text-[12.5px] font-normal text-slate">newest first · read-only</span>}>
         Append-only ledger
       </H>
       {newestFirst.length === 0 ? (
@@ -370,7 +370,7 @@ export function LedgerTablePanel({
           </p>
         </div>
       ) : (
-        <div className="max-h-[310px] min-h-0 overflow-auto rounded-lg border border-[#E3EDF4]">
+        <div className="overflow-x-auto rounded-lg border border-[#E3EDF4]">
           <table className="w-full text-left text-[13.5px]">
             <thead className="sticky top-0 bg-mist text-[11.5px] uppercase tracking-wider text-slate">
               <tr>
@@ -432,14 +432,14 @@ export function LedgerTablePanel({
 export function PersistentAuditLogPanel({ log }: { log: AuditEntry[] }) {
   const newestFirst = [...log].reverse();
   return (
-    <div className="card flex max-h-[230px] min-h-0 flex-col overflow-hidden p-4">
-      <H right={<span className="text-[12.5px] font-normal text-slate">persisted locally</span>}>Audit log</H>
+    <div className="card p-4">
+      <H n={5} right={<span className="text-[12.5px] font-normal text-slate">persisted locally</span>}>Audit log</H>
       {newestFirst.length === 0 ? (
         <p className="text-[14px] text-slate">
           No decisions yet. Trust Gate approvals, rejections and reviewer outcomes are recorded here.
         </p>
       ) : (
-        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto rounded-lg pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" tabIndex={0} role="region" aria-label="Audit log entries">
+        <ul className="space-y-2 pr-1">
           {newestFirst.map((e, i) => {
             const simulated = e.text.startsWith("Simulated");
             return (

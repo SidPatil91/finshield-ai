@@ -432,6 +432,7 @@ export function TrustGatePanel({
   const sliderId = useId();
   const requirementsId = useId();
   const reasonId = useId();
+  const roleLabelId = useId();
 
   const [viewedKey, setViewedKey] = useState<string | null>(null);
   const [reasonDraft, setReasonDraft] = useState<{ key: string; value: string }>({ key: proposalKey, value: "" });
@@ -558,19 +559,34 @@ export function TrustGatePanel({
         <label htmlFor={sliderId} className="flex flex-col gap-1 text-[13px] font-bold text-slate">
           Proposed threshold <span className="font-normal text-[12px]">0.50 to 0.95</span>
         </label>
-        <label className="flex flex-col gap-1 text-[13px] font-bold text-slate">
-          Acting role
-          <select
-            value={role}
-            onChange={(event) => {
-              onRoleChange(event.target.value as Role);
-              setError("");
-            }}
-            className="min-h-[36px] rounded-lg border border-[#CFE0EC] bg-white px-3 py-1.5 text-[14px] font-normal text-navy focus:border-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal"
+        <div className="flex flex-col gap-1 text-[13px] font-bold text-slate">
+          <span id={roleLabelId}>Acting as</span>
+          <div
+            role="group"
+            aria-labelledby={roleLabelId}
+            className="grid min-h-[44px] grid-cols-2 gap-1 rounded-xl border border-[#CFE0EC] bg-mist p-1"
           >
-            {ROLES.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-        </label>
+            {ROLES.map((item) => {
+              const active = role === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    onRoleChange(item);
+                    setError("");
+                  }}
+                  className={`min-h-[36px] cursor-pointer rounded-lg px-2 text-[13.5px] font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                    active ? "bg-navy text-white shadow-sm" : "bg-white text-navy hover:bg-ice"
+                  }`}
+                >
+                  {item === "Investigator" ? "Analyst" : item}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="flex items-center gap-3 sm:col-span-2">
           <input
             id={sliderId}
