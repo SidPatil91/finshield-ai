@@ -1,0 +1,114 @@
+{
+  "seed": 42,
+  "provenance": {
+    "dataset": "PaySim synthetic transactions (Kaggle ealaxi/paysim1)",
+    "rawCsv": "PS_20174392719_1491204439457_Log.csv",
+    "rawRows": 6362620,
+    "keptRows": 2770409,
+    "keptTypes": [
+      "TRANSFER",
+      "CASH_OUT"
+    ],
+    "fraudRows": 8213,
+    "modelArtifact": "artifacts/main_model.joblib",
+    "scoredArtifact": "artifacts/scored_test.parquet",
+    "scripts": [
+      "notebooks/step1_models.py",
+      "notebooks/step2_exports.py"
+    ]
+  },
+  "preprocessing": {
+    "features": [
+      "amount",
+      "log1p_amount",
+      "is_transfer",
+      "hour_of_day",
+      "day_index",
+      "dest_recv_24h",
+      "dest_seen_before"
+    ],
+    "coreFeatures": [
+      "amount",
+      "log1p_amount",
+      "is_transfer",
+      "hour_of_day",
+      "day_index"
+    ],
+    "historyFeatures": [
+      "dest_recv_24h",
+      "dest_seen_before"
+    ],
+    "historyWindowSteps": 24,
+    "historyStrictlyEarlierStepsOnly": true,
+    "excludedFromMainModel": [
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "oldbalanceDest",
+      "newbalanceDest",
+      "isFlaggedFraud"
+    ],
+    "classImbalanceHandling": "HistGradientBoosting trained on all positives and up to 20x downsampled negatives; isotonic calibration on full validation split; scaled balanced logistic surrogate used only for per-alert reason contributions"
+  },
+  "split": {
+    "policy": "Chronological time split by step, never shuffled",
+    "train": {
+      "steps": [
+        1,
+        500
+      ],
+      "rows": 2645779,
+      "fraud": 5561
+    },
+    "validation": {
+      "steps": [
+        501,
+        620
+      ],
+      "rows": 86155,
+      "fraud": 1286
+    },
+    "test": {
+      "steps": [
+        621,
+        743
+      ],
+      "rows": 38475,
+      "fraud": 1366
+    },
+    "threshold": 0.790909,
+    "thresholdPolicy": "50 alerts/day chosen on validation steps 501-620 and applied unchanged to test",
+    "testMetricsAtChosenThreshold": {
+      "precision": 0.958702,
+      "recall": 0.237921,
+      "f1": 0.381232,
+      "pr_auc": 0.559723,
+      "confusion_matrix": {
+        "tn": 37095,
+        "fp": 14,
+        "fn": 1041,
+        "tp": 325
+      }
+    }
+  },
+  "classImbalance": {
+    "keptFraudRate": 0.002965,
+    "testFraudRate": 0.035504,
+    "testFraudRows": 1366,
+    "testRows": 38475,
+    "note": "Accuracy is not a headline metric; precision, recall and PR-AUC are used."
+  },
+  "reasonsMethod": {
+    "global": "3-repeat permutation importance on a seeded 30k-row test subsample, measured as drop in PR-AUC",
+    "perAlert": "Top 3 absolute contributions z * coefficient from a StandardScaler + balanced LogisticRegression surrogate fitted on the same test subsample; plain-English templates",
+    "caveat": "Reason text explains model ranking, not proof of fraud."
+  },
+  "limitations": [
+    "PaySim is synthetic data. Offline test results are not production performance.",
+    "PaySim has no devices. All device ids in graph.json are deterministic synthetic clusters tagged synthetic: true.",
+    "Fraud appears only in TRANSFER and CASH_OUT rows; other transaction types are excluded from modelling and graphs.",
+    "History features use earlier steps only, but PaySim has no merchant, IP, geo or behavioural biometric data.",
+    "Drift statistics and connected evidence are review prompts; every consequential decision is human.",
+    "Three injected drift scenarios in drift.json are synthetic and explicitly labelled synthetic: true.",
+    "Label-delay rows emulate maturation by restricting the evaluation cutoff; PaySim labels themselves are always present."
+  ]
+}

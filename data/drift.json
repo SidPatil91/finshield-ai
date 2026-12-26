@@ -1,0 +1,1913 @@
+{
+  "seed": 42,
+  "source": "PaySim TRANSFER and CASH_OUT rows; scored_test.parquet plus reconstructed features from raw CSV",
+  "threshold": 0.790909,
+  "windows": [
+    {
+      "name": "steps_217_240_vs_265_288",
+      "a": [
+        217,
+        240
+      ],
+      "b": [
+        265,
+        288
+      ]
+    },
+    {
+      "name": "steps_501_620_vs_621_743",
+      "a": [
+        501,
+        620
+      ],
+      "b": [
+        621,
+        743
+      ]
+    }
+  ],
+  "features": [
+    "amount",
+    "type",
+    "hour",
+    "score",
+    "dest_recv_24h",
+    "dest_seen_before"
+  ],
+  "pairwise": [
+    {
+      "feature": "amount",
+      "windowA": {
+        "start": 217,
+        "end": 240,
+        "n": 0
+      },
+      "windowB": {
+        "start": 265,
+        "end": 288,
+        "n": 0
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "type",
+      "windowA": {
+        "start": 217,
+        "end": 240,
+        "n": 0
+      },
+      "windowB": {
+        "start": 265,
+        "end": 288,
+        "n": 0
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "hour",
+      "windowA": {
+        "start": 217,
+        "end": 240,
+        "n": 0
+      },
+      "windowB": {
+        "start": 265,
+        "end": 288,
+        "n": 0
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "score",
+      "windowA": {
+        "start": 217,
+        "end": 240,
+        "n": 0
+      },
+      "windowB": {
+        "start": 265,
+        "end": 288,
+        "n": 0
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "dest_recv_24h",
+      "windowA": {
+        "start": 217,
+        "end": 240,
+        "n": 0
+      },
+      "windowB": {
+        "start": 265,
+        "end": 288,
+        "n": 0
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "dest_seen_before",
+      "windowA": {
+        "start": 217,
+        "end": 240,
+        "n": 0
+      },
+      "windowB": {
+        "start": 265,
+        "end": 288,
+        "n": 0
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "amount",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 38475
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 34246.44)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[34246.44, 67116.04)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[67116.04, 100276.82)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[100276.82, 134777.38)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[134777.38, 173243.05)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[173243.05, 218904.22)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[218904.22, 276671.90)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[276671.90, 359440.42)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[359440.42, 557383.97)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[557383.97, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "type",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 38475
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "hour",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 38475
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 9.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[9.00, 12.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[12.00, 13.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[13.00, 14.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[14.00, 15.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[15.00, 16.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[16.00, 18.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[18.00, 19.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[19.00, 20.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[20.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "score",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 38475
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.01)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.01, 0.02)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.02, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "dest_recv_24h",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 38475
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "dest_seen_before",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 38475
+      },
+      "seasonalityMatched": false,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[0.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, 1.00)",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "[1.00, +inf]",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ]
+    }
+  ],
+  "seasonalityMatched": [
+    {
+      "feature": "amount",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    },
+    {
+      "feature": "score",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    },
+    {
+      "feature": "dest_recv_24h",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    },
+    {
+      "feature": "dest_seen_before",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    },
+    {
+      "feature": "amount",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    },
+    {
+      "feature": "score",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    },
+    {
+      "feature": "dest_recv_24h",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    },
+    {
+      "feature": "dest_seen_before",
+      "windowA": {
+        "start": 501,
+        "end": 620,
+        "n": 0
+      },
+      "windowB": {
+        "start": 621,
+        "end": 743,
+        "n": 0
+      },
+      "seasonalityMatched": true,
+      "synthetic": false,
+      "psi": 0.0,
+      "ks": 0.0,
+      "pValue": 1.0,
+      "wasserstein": 0.0,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "Q1",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q2",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q3",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q4",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q5",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q6",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q7",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q8",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q9",
+          "A": 0.0,
+          "B": 0.0
+        },
+        {
+          "bin": "Q10",
+          "A": 0.0,
+          "B": 0.0
+        }
+      ],
+      "note": "No overlapping hour/type strata in these windows"
+    }
+  ],
+  "seasonalityMatchedDefinition": "Same hours of day and transaction types in both windows, sampled deterministically with seed 42",
+  "alertRateByDay": [
+    {
+      "dayIndex": 25,
+      "stepStart": 621,
+      "stepEnd": 623,
+      "rows": 373,
+      "alerts": 7,
+      "alertRate": 0.018767,
+      "fraud": 28,
+      "labelsMatured": true
+    },
+    {
+      "dayIndex": 26,
+      "stepStart": 624,
+      "stepEnd": 647,
+      "rows": 3718,
+      "alerts": 69,
+      "alertRate": 0.018558,
+      "fraud": 276,
+      "labelsMatured": true
+    },
+    {
+      "dayIndex": 27,
+      "stepStart": 648,
+      "stepEnd": 671,
+      "rows": 5680,
+      "alerts": 63,
+      "alertRate": 0.011092,
+      "fraud": 254,
+      "labelsMatured": true
+    },
+    {
+      "dayIndex": 28,
+      "stepStart": 672,
+      "stepEnd": 695,
+      "rows": 23365,
+      "alerts": 78,
+      "alertRate": 0.003338,
+      "fraud": 262,
+      "labelsMatured": true
+    },
+    {
+      "dayIndex": 29,
+      "stepStart": 696,
+      "stepEnd": 719,
+      "rows": 5057,
+      "alerts": 70,
+      "alertRate": 0.013842,
+      "fraud": 264,
+      "labelsMatured": true
+    },
+    {
+      "dayIndex": 30,
+      "stepStart": 720,
+      "stepEnd": 743,
+      "rows": 282,
+      "alerts": 52,
+      "alertRate": 0.184397,
+      "fraud": 282,
+      "labelsMatured": true
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "gradual_amount_drift",
+      "synthetic": true,
+      "description": "Synthetic: amount multiplied by a rising factor from 0.25x to 4.25x across test steps; label unchanged.",
+      "feature": "amount",
+      "windowA": {
+        "start": 621,
+        "end": 681,
+        "n": 12040
+      },
+      "windowB": {
+        "start": 682,
+        "end": 743,
+        "n": 26435
+      },
+      "psi": 0.234716,
+      "ks": 0.217185,
+      "pValue": 0.0,
+      "wasserstein": 243236.964674,
+      "status": "Review recommended",
+      "bins": [
+        {
+          "bin": "[-inf, 64374.56)",
+          "A": 15.7807,
+          "B": 7.3652
+        },
+        {
+          "bin": "[64374.56, 132850.61)",
+          "A": 14.3023,
+          "B": 8.0424
+        },
+        {
+          "bin": "[132850.61, 201779.87)",
+          "A": 12.9734,
+          "B": 8.6438
+        },
+        {
+          "bin": "[201779.87, 280303.39)",
+          "A": 11.5449,
+          "B": 9.2983
+        },
+        {
+          "bin": "[280303.39, 370063.84)",
+          "A": 9.6678,
+          "B": 10.1494
+        },
+        {
+          "bin": "[370063.84, 476701.86)",
+          "A": 8.7458,
+          "B": 10.5731
+        },
+        {
+          "bin": "[476701.86, 614002.24)",
+          "A": 7.5831,
+          "B": 11.0989
+        },
+        {
+          "bin": "[614002.24, 817166.65)",
+          "A": 6.5698,
+          "B": 11.5642
+        },
+        {
+          "bin": "[817166.65, 1265164.29)",
+          "A": 5.5897,
+          "B": 12.0068
+        },
+        {
+          "bin": "[1265164.29, +inf]",
+          "A": 7.2425,
+          "B": 11.2578
+        }
+      ]
+    },
+    {
+      "name": "sudden_new_pattern",
+      "synthetic": true,
+      "description": "Synthetic: after step 682, 15% of non-fraud TRANSFER rows are converted to high-value CASH_OUT-like rows with amount +250000 and score lifted; measured on score; label unchanged.",
+      "feature": "score",
+      "windowA": {
+        "start": 621,
+        "end": 681,
+        "n": 12040
+      },
+      "windowB": {
+        "start": 682,
+        "end": 743,
+        "n": 26435
+      },
+      "psi": 0.144919,
+      "ks": 0.093973,
+      "pValue": 0.0,
+      "wasserstein": 0.013005,
+      "status": "No action",
+      "bins": [
+        {
+          "bin": "[-inf, 0.00)",
+          "A": 8.3804,
+          "B": 6.4498
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 9.593,
+          "B": 11.829
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 15.1744,
+          "B": 9.9414
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 4.4352,
+          "B": 2.5043
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0001,
+          "B": 0.0001
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 0.0001,
+          "B": 0.0001
+        },
+        {
+          "bin": "[0.00, 0.00)",
+          "A": 28.0233,
+          "B": 40.5107
+        },
+        {
+          "bin": "[0.00, 0.01)",
+          "A": 6.4452,
+          "B": 10.2137
+        },
+        {
+          "bin": "[0.01, 0.03)",
+          "A": 13.995,
+          "B": 9.5063
+        },
+        {
+          "bin": "[0.03, +inf]",
+          "A": 13.9535,
+          "B": 9.0448
+        }
+      ]
+    },
+    {
+      "name": "benign_seasonal_change",
+      "synthetic": true,
+      "description": "Synthetic: hour-of-day shifted by +6 on a copy to mimic a benign seasonal time-of-day shift; label unchanged.",
+      "feature": "hour",
+      "windowA": {
+        "start": 621,
+        "end": 681,
+        "n": 9941
+      },
+      "windowB": {
+        "start": 682,
+        "end": 743,
+        "n": 28464
+      },
+      "psi": 1.182376,
+      "ks": 0.247763,
+      "pValue": 0.0,
+      "wasserstein": 1.524709,
+      "status": "Review recommended",
+      "bins": [
+        {
+          "bin": "[-inf, 1.00)",
+          "A": 4.1947,
+          "B": 9.187
+        },
+        {
+          "bin": "[1.00, 2.00)",
+          "A": 5.8445,
+          "B": 10.7153
+        },
+        {
+          "bin": "[2.00, 4.00)",
+          "A": 14.1434,
+          "B": 11.2563
+        },
+        {
+          "bin": "[4.00, 15.00)",
+          "A": 16.9701,
+          "B": 7.5534
+        },
+        {
+          "bin": "[15.00, 17.00)",
+          "A": 0.4225,
+          "B": 10.5431
+        },
+        {
+          "bin": "[17.00, 19.00)",
+          "A": 10.8138,
+          "B": 11.2598
+        },
+        {
+          "bin": "[19.00, 19.00)",
+          "A": 0.0001,
+          "B": 0.0001
+        },
+        {
+          "bin": "[19.00, 21.00)",
+          "A": 36.8575,
+          "B": 14.3304
+        },
+        {
+          "bin": "[21.00, 22.00)",
+          "A": 0.2414,
+          "B": 12.5984
+        },
+        {
+          "bin": "[22.00, +inf]",
+          "A": 10.512,
+          "B": 12.5562
+        }
+      ]
+    }
+  ],
+  "labelDelay": {
+    "definition": "PaySim labels are always present; delay restricts the evaluation cutoff to steps <= 743 - delay to emulate label maturation lag.",
+    "rows": [
+      {
+        "delaySteps": 0,
+        "windowStart": 621,
+        "windowEnd": 662,
+        "rows": 8105,
+        "alerts": 123,
+        "fraud": 460,
+        "precision": 0.934959,
+        "recall": 0.25,
+        "prAuc": 0.605601,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 0,
+        "windowStart": 663,
+        "windowEnd": 702,
+        "rows": 25185,
+        "alerts": 130,
+        "fraud": 448,
+        "precision": 0.961538,
+        "recall": 0.279018,
+        "prAuc": 0.538212,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 0,
+        "windowStart": 703,
+        "windowEnd": 743,
+        "rows": 5185,
+        "alerts": 86,
+        "fraud": 458,
+        "precision": 0.988372,
+        "recall": 0.18559,
+        "prAuc": 0.604697,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 24,
+        "windowStart": 621,
+        "windowEnd": 662,
+        "rows": 8105,
+        "alerts": 123,
+        "fraud": 460,
+        "precision": 0.934959,
+        "recall": 0.25,
+        "prAuc": 0.605601,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 24,
+        "windowStart": 663,
+        "windowEnd": 702,
+        "rows": 25185,
+        "alerts": 130,
+        "fraud": 448,
+        "precision": 0.961538,
+        "recall": 0.279018,
+        "prAuc": 0.538212,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 24,
+        "windowStart": 703,
+        "windowEnd": 719,
+        "rows": 4903,
+        "alerts": 34,
+        "fraud": 176,
+        "precision": 0.970588,
+        "recall": 0.1875,
+        "prAuc": 0.458621,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 48,
+        "windowStart": 621,
+        "windowEnd": 662,
+        "rows": 8105,
+        "alerts": 123,
+        "fraud": 460,
+        "precision": 0.934959,
+        "recall": 0.25,
+        "prAuc": 0.605601,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 48,
+        "windowStart": 663,
+        "windowEnd": 702,
+        "rows": 25031,
+        "alerts": 94,
+        "fraud": 360,
+        "precision": 0.946809,
+        "recall": 0.247222,
+        "prAuc": 0.454956,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 72,
+        "windowStart": 621,
+        "windowEnd": 662,
+        "rows": 8105,
+        "alerts": 123,
+        "fraud": 460,
+        "precision": 0.934959,
+        "recall": 0.25,
+        "prAuc": 0.605601,
+        "labelsMatured": true,
+        "synthetic": false
+      },
+      {
+        "delaySteps": 72,
+        "windowStart": 663,
+        "windowEnd": 702,
+        "rows": 1666,
+        "alerts": 16,
+        "fraud": 98,
+        "precision": 1.0,
+        "recall": 0.163265,
+        "prAuc": 0.51171,
+        "labelsMatured": true,
+        "synthetic": false
+      }
+    ]
+  },
+  "notes": [
+    "Drift is a statistical comparison only; it never confirms fraud. Use 'Review recommended' or 'No action'.",
+    "All drift statistics are computed from PaySim data unless the record has synthetic: true.",
+    "PSI uses 10 equal-quantile bins built on the pooled windows; KS p-value is asymptotic two-sided; Wasserstein is on raw feature values."
+  ]
+}

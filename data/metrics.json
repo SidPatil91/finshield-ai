@@ -1,0 +1,704 @@
+{
+  "dataset_summary": {
+    "source": "PaySim synthetic transactions (Kaggle ealaxi/paysim1)",
+    "raw_rows": 6362620,
+    "kept_rows": 2770409,
+    "kept_types": [
+      "TRANSFER",
+      "CASH_OUT"
+    ],
+    "types_kept": {
+      "TRANSFER": {
+        "rows": 532909,
+        "fraud": 4097
+      },
+      "CASH_OUT": {
+        "rows": 2237500,
+        "fraud": 4116
+      }
+    },
+    "fraud_rows": 8213,
+    "fraud_rate": 0.002965,
+    "splits": {
+      "train": {
+        "steps": [
+          1,
+          500
+        ],
+        "rows": 2645779,
+        "fraud": 5561,
+        "fraud_rate": 0.002102
+      },
+      "validation": {
+        "steps": [
+          501,
+          620
+        ],
+        "rows": 86155,
+        "fraud": 1286,
+        "fraud_rate": 0.014927
+      },
+      "test": {
+        "steps": [
+          621,
+          743
+        ],
+        "rows": 38475,
+        "fraud": 1366,
+        "fraud_rate": 0.035504
+      }
+    },
+    "alert_budget": {
+      "alerts_per_day": 50,
+      "validation_days": 5.0,
+      "validation_target_alerts": 250,
+      "test_days": 5.125,
+      "test_k": 256
+    },
+    "history_window_steps": 24
+  },
+  "models": {
+    "logistic_regression": {
+      "description": "StandardScaler + LogisticRegression(class_weight=balanced)",
+      "features": [
+        "amount",
+        "log1p_amount",
+        "is_transfer",
+        "hour_of_day",
+        "day_index",
+        "dest_recv_24h",
+        "dest_seen_before"
+      ],
+      "test": {
+        "pr_auc": 0.360056,
+        "validation_threshold_for_50_per_day": 0.9839972843557053,
+        "at_chosen_threshold": {
+          "threshold": 0.9839972843557053,
+          "alerts": 335,
+          "alerts_per_day": 65.366,
+          "precision": 0.570149,
+          "recall": 0.139824,
+          "f1": 0.224574,
+          "pr_auc": 0.360056,
+          "k": 256,
+          "precision_at_k": 0.589844,
+          "recall_at_k": 0.110542,
+          "confusion_matrix": {
+            "tn": 36965,
+            "fp": 144,
+            "fn": 1175,
+            "tp": 191
+          },
+          "bootstrap_ci_95": {
+            "resamples": 200,
+            "precision_ci95": [
+              0.520366,
+              0.63373
+            ],
+            "recall_ci95": [
+              0.118893,
+              0.157903
+            ]
+          }
+        },
+        "at_0_5": {
+          "threshold": 0.5,
+          "alerts": 11201,
+          "alerts_per_day": 2185.561,
+          "precision": 0.100884,
+          "recall": 0.827233,
+          "f1": 0.179836,
+          "pr_auc": 0.360056,
+          "k": 256,
+          "precision_at_k": 0.589844,
+          "recall_at_k": 0.110542,
+          "confusion_matrix": {
+            "tn": 27038,
+            "fp": 10071,
+            "fn": 236,
+            "tp": 1130
+          },
+          "bootstrap_ci_95": {
+            "resamples": 200,
+            "precision_ci95": [
+              0.095755,
+              0.106152
+            ],
+            "recall_ci95": [
+              0.808166,
+              0.848049
+            ]
+          }
+        }
+      }
+    },
+    "main_hgb": {
+      "description": "HistGradientBoosting, negatives downsampled 1:20, isotonic calibrated on full validation",
+      "features": [
+        "amount",
+        "log1p_amount",
+        "is_transfer",
+        "hour_of_day",
+        "day_index",
+        "dest_recv_24h",
+        "dest_seen_before"
+      ],
+      "uses_balance_columns": false,
+      "uses_isFlaggedFraud": false,
+      "test": {
+        "pr_auc": 0.559723,
+        "validation_threshold_for_50_per_day": 0.7909090909090909,
+        "at_chosen_threshold": {
+          "threshold": 0.7909090909090909,
+          "alerts": 339,
+          "alerts_per_day": 66.146,
+          "precision": 0.958702,
+          "recall": 0.237921,
+          "f1": 0.381232,
+          "pr_auc": 0.559723,
+          "k": 256,
+          "precision_at_k": 0.980469,
+          "recall_at_k": 0.183748,
+          "confusion_matrix": {
+            "tn": 37095,
+            "fp": 14,
+            "fn": 1041,
+            "tp": 325
+          },
+          "bootstrap_ci_95": {
+            "resamples": 200,
+            "precision_ci95": [
+              0.939108,
+              0.980954
+            ],
+            "recall_ci95": [
+              0.213844,
+              0.263786
+            ]
+          }
+        },
+        "at_0_5": {
+          "threshold": 0.5,
+          "alerts": 512,
+          "alerts_per_day": 99.902,
+          "precision": 0.882812,
+          "recall": 0.330893,
+          "f1": 0.481363,
+          "pr_auc": 0.559723,
+          "k": 256,
+          "precision_at_k": 0.980469,
+          "recall_at_k": 0.183748,
+          "confusion_matrix": {
+            "tn": 37049,
+            "fp": 60,
+            "fn": 914,
+            "tp": 452
+          },
+          "bootstrap_ci_95": {
+            "resamples": 200,
+            "precision_ci95": [
+              0.85666,
+              0.909989
+            ],
+            "recall_ci95": [
+              0.306379,
+              0.356574
+            ]
+          }
+        }
+      }
+    },
+    "rules": {
+      "isFlaggedFraud": {
+        "description": "Alert when isFlaggedFraud == 1; score is the binary flag",
+        "test": {
+          "threshold": 0.5,
+          "alerts": 7,
+          "alerts_per_day": 1.366,
+          "precision": 1.0,
+          "recall": 0.005124,
+          "f1": 0.010197,
+          "pr_auc": 0.040446,
+          "k": 256,
+          "precision_at_k": 0.089844,
+          "recall_at_k": 0.016837,
+          "confusion_matrix": {
+            "tn": 37109,
+            "fp": 0,
+            "fn": 1359,
+            "tp": 7
+          }
+        }
+      },
+      "amount_above_train_p95": {
+        "description": "Alert when amount > 95th percentile of train amounts; score is amount",
+        "train_p95_amount": 955571.9370000005,
+        "test": {
+          "threshold": 955571.9370000005,
+          "alerts": 1794,
+          "alerts_per_day": 350.049,
+          "precision": 0.254181,
+          "recall": 0.333821,
+          "f1": 0.288608,
+          "pr_auc": 0.230174,
+          "k": 256,
+          "precision_at_k": 0.589844,
+          "recall_at_k": 0.110542,
+          "confusion_matrix": {
+            "tn": 35771,
+            "fp": 1338,
+            "fn": 910,
+            "tp": 456
+          }
+        }
+      }
+    }
+  },
+  "pr_curve": {
+    "model": "main_hgb",
+    "points": [
+      {
+        "threshold": 0.0,
+        "precision": 0.035504,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.000733,
+        "precision": 0.037805,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.001323,
+        "precision": 0.038478,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.001924,
+        "precision": 0.040581,
+        "recall": 0.998536
+      },
+      {
+        "threshold": 0.001952,
+        "precision": 0.042834,
+        "recall": 0.987555
+      },
+      {
+        "threshold": 0.002006,
+        "precision": 0.04312,
+        "recall": 0.981698
+      },
+      {
+        "threshold": 0.002724,
+        "precision": 0.044883,
+        "recall": 0.978038
+      },
+      {
+        "threshold": 0.002808,
+        "precision": 0.045792,
+        "recall": 0.971449
+      },
+      {
+        "threshold": 0.003058,
+        "precision": 0.049303,
+        "recall": 0.956076
+      },
+      {
+        "threshold": 0.003101,
+        "precision": 0.051137,
+        "recall": 0.951684
+      },
+      {
+        "threshold": 0.003124,
+        "precision": 0.051411,
+        "recall": 0.950952
+      },
+      {
+        "threshold": 0.003276,
+        "precision": 0.100059,
+        "recall": 0.868228
+      },
+      {
+        "threshold": 0.003302,
+        "precision": 0.106296,
+        "recall": 0.860176
+      },
+      {
+        "threshold": 0.004469,
+        "precision": 0.109723,
+        "recall": 0.855051
+      },
+      {
+        "threshold": 0.008854,
+        "precision": 0.123898,
+        "recall": 0.833089
+      },
+      {
+        "threshold": 0.011581,
+        "precision": 0.146351,
+        "recall": 0.810395
+      },
+      {
+        "threshold": 0.013978,
+        "precision": 0.16636,
+        "recall": 0.795022
+      },
+      {
+        "threshold": 0.01702,
+        "precision": 0.18603,
+        "recall": 0.787701
+      },
+      {
+        "threshold": 0.028926,
+        "precision": 0.298659,
+        "recall": 0.733529
+      },
+      {
+        "threshold": 0.038462,
+        "precision": 0.317772,
+        "recall": 0.722548
+      },
+      {
+        "threshold": 0.039254,
+        "precision": 0.318784,
+        "recall": 0.721816
+      },
+      {
+        "threshold": 0.039586,
+        "precision": 0.318564,
+        "recall": 0.721083
+      },
+      {
+        "threshold": 0.039919,
+        "precision": 0.318447,
+        "recall": 0.720351
+      },
+      {
+        "threshold": 0.04,
+        "precision": 0.31855,
+        "recall": 0.720351
+      },
+      {
+        "threshold": 0.058824,
+        "precision": 0.318314,
+        "recall": 0.718887
+      },
+      {
+        "threshold": 0.063433,
+        "precision": 0.328136,
+        "recall": 0.708638
+      },
+      {
+        "threshold": 0.073232,
+        "precision": 0.33746,
+        "recall": 0.698389
+      },
+      {
+        "threshold": 0.082081,
+        "precision": 0.349756,
+        "recall": 0.68082
+      },
+      {
+        "threshold": 0.084459,
+        "precision": 0.411398,
+        "recall": 0.628843
+      },
+      {
+        "threshold": 0.114286,
+        "precision": 0.483112,
+        "recall": 0.586384
+      },
+      {
+        "threshold": 0.117825,
+        "precision": 0.507541,
+        "recall": 0.566618
+      },
+      {
+        "threshold": 0.163043,
+        "precision": 0.538067,
+        "recall": 0.538067
+      },
+      {
+        "threshold": 0.170732,
+        "precision": 0.588382,
+        "recall": 0.519034
+      },
+      {
+        "threshold": 0.171067,
+        "precision": 0.596596,
+        "recall": 0.513177
+      },
+      {
+        "threshold": 0.173805,
+        "precision": 0.596252,
+        "recall": 0.512445
+      },
+      {
+        "threshold": 0.174242,
+        "precision": 0.59676,
+        "recall": 0.512445
+      },
+      {
+        "threshold": 0.189655,
+        "precision": 0.617754,
+        "recall": 0.499268
+      },
+      {
+        "threshold": 0.232759,
+        "precision": 0.633937,
+        "recall": 0.486823
+      },
+      {
+        "threshold": 0.234694,
+        "precision": 0.651235,
+        "recall": 0.463397
+      },
+      {
+        "threshold": 0.240964,
+        "precision": 0.668874,
+        "recall": 0.443631
+      },
+      {
+        "threshold": 0.25,
+        "precision": 0.695704,
+        "recall": 0.426794
+      },
+      {
+        "threshold": 0.335602,
+        "precision": 0.699147,
+        "recall": 0.420205
+      },
+      {
+        "threshold": 0.337243,
+        "precision": 0.69878,
+        "recall": 0.419473
+      },
+      {
+        "threshold": 0.341998,
+        "precision": 0.826316,
+        "recall": 0.344802
+      },
+      {
+        "threshold": 0.344171,
+        "precision": 0.826011,
+        "recall": 0.34407
+      },
+      {
+        "threshold": 0.346154,
+        "precision": 0.825704,
+        "recall": 0.343338
+      },
+      {
+        "threshold": 0.373087,
+        "precision": 0.836661,
+        "recall": 0.337482
+      },
+      {
+        "threshold": 0.375,
+        "precision": 0.836364,
+        "recall": 0.33675
+      },
+      {
+        "threshold": 0.421053,
+        "precision": 0.872624,
+        "recall": 0.336018
+      },
+      {
+        "threshold": 0.464424,
+        "precision": 0.883041,
+        "recall": 0.331625
+      },
+      {
+        "threshold": 0.529801,
+        "precision": 0.882812,
+        "recall": 0.330893
+      },
+      {
+        "threshold": 0.592196,
+        "precision": 0.942356,
+        "recall": 0.275256
+      },
+      {
+        "threshold": 0.666667,
+        "precision": 0.942211,
+        "recall": 0.274524
+      },
+      {
+        "threshold": 0.681818,
+        "precision": 0.944444,
+        "recall": 0.273792
+      },
+      {
+        "threshold": 0.754717,
+        "precision": 0.948187,
+        "recall": 0.267936
+      },
+      {
+        "threshold": 0.790909,
+        "precision": 0.958702,
+        "recall": 0.237921
+      },
+      {
+        "threshold": 0.964286,
+        "precision": 0.995536,
+        "recall": 0.16325
+      },
+      {
+        "threshold": 0.975218,
+        "precision": 0.994872,
+        "recall": 0.14202
+      },
+      {
+        "threshold": 0.979381,
+        "precision": 0.994845,
+        "recall": 0.141288
+      },
+      {
+        "threshold": 1.0,
+        "precision": 1.0,
+        "recall": 0.062225
+      },
+      {
+        "threshold": 1.0,
+        "precision": 1.0,
+        "recall": 0.0
+      }
+    ]
+  },
+  "leakage": {
+    "description": "Labelled leakage comparison only: same HGB setup plus the four balance columns. Main model never uses these.",
+    "balance_columns_added": [
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "oldbalanceDest",
+      "newbalanceDest"
+    ],
+    "features": [
+      "amount",
+      "log1p_amount",
+      "is_transfer",
+      "hour_of_day",
+      "day_index",
+      "dest_recv_24h",
+      "dest_seen_before",
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "oldbalanceDest",
+      "newbalanceDest"
+    ],
+    "uses_isFlaggedFraud": false,
+    "validation_threshold_for_50_per_day": 1.0,
+    "test": {
+      "pr_auc": 0.989276,
+      "at_chosen_threshold": {
+        "threshold": 1.0,
+        "alerts": 1020,
+        "alerts_per_day": 199.024,
+        "precision": 1.0,
+        "recall": 0.746706,
+        "f1": 0.854987,
+        "pr_auc": 0.989276,
+        "k": 256,
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.187408,
+        "confusion_matrix": {
+          "tn": 37109,
+          "fp": 0,
+          "fn": 346,
+          "tp": 1020
+        },
+        "bootstrap_ci_95": {
+          "resamples": 200,
+          "precision_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_ci95": [
+            0.726339,
+            0.768322
+          ]
+        }
+      },
+      "at_0_5": {
+        "threshold": 0.5,
+        "alerts": 1252,
+        "alerts_per_day": 244.293,
+        "precision": 0.977636,
+        "recall": 0.896047,
+        "f1": 0.935065,
+        "pr_auc": 0.989276,
+        "k": 256,
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.187408,
+        "confusion_matrix": {
+          "tn": 37081,
+          "fp": 28,
+          "fn": 142,
+          "tp": 1224
+        },
+        "bootstrap_ci_95": {
+          "resamples": 200,
+          "precision_ci95": [
+            0.969838,
+            0.984635
+          ],
+          "recall_ci95": [
+            0.877795,
+            0.911215
+          ]
+        }
+      }
+    },
+    "comparison": {
+      "main_pr_auc": 0.559723,
+      "with_balances_pr_auc": 0.989276,
+      "pr_auc_difference": 0.429553
+    }
+  },
+  "feature_coverage": {
+    "history_features": {
+      "dest_recv_24h": {
+        "coverage_nonzero": 0.468045,
+        "kept": true,
+        "reason": "coverage >= 1%"
+      },
+      "orig_sent_24h": {
+        "coverage_nonzero": 8.3e-05,
+        "kept": false,
+        "reason": "dropped: val PR-AUC 0.4931 -> 0.4931 (no improvement)"
+      },
+      "dest_seen_before": {
+        "coverage_nonzero": 0.804508,
+        "kept": true,
+        "reason": "coverage >= 1%"
+      },
+      "orig_prev_transfer_dest": {
+        "coverage_nonzero": 5.6e-05,
+        "kept": false,
+        "reason": "dropped: val PR-AUC 0.4931 -> 0.4931 (no improvement)"
+      }
+    },
+    "main_features": [
+      "amount",
+      "log1p_amount",
+      "is_transfer",
+      "hour_of_day",
+      "day_index",
+      "dest_recv_24h",
+      "dest_seen_before"
+    ],
+    "selection_metric": "validation PR-AUC (average precision) from uncalibrated HGB; test never used"
+  },
+  "threshold_policy": {
+    "alerts_per_day": 50,
+    "chosen_on": "validation steps 501-620",
+    "applied_to": "test steps 621-743 without retuning",
+    "reported_at_0_5": true
+  },
+  "notes": [
+    "ML is used for Detect scoring only (ranking transactions for human review); Connect, Monitor, Feedback and Trust Gate decisions are not ML.",
+    "Precision = TP / (TP + FP) on held-out test steps 621-743 at the stated threshold; recall = TP / (TP + FN); PR-AUC = average precision. Accuracy is not a headline metric.",
+    "Thresholds for main, logistic regression and leakage are chosen on validation to target 50 alerts/day; 0.5 is also reported. Rule baselines use their natural cutoffs.",
+    "History features use strictly earlier steps only (24-step window). Main model excludes balance columns and isFlaggedFraud; balances appear only in the labelled leakage comparison.",
+    "PaySim is synthetic data. These are offline test results, not production performance."
+  ]
+}
