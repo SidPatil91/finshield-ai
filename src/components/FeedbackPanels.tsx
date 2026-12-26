@@ -374,13 +374,13 @@ export function LedgerTablePanel({
           <table className="w-full text-left text-[13.5px]">
             <thead className="sticky top-0 bg-mist text-[11.5px] uppercase tracking-wider text-slate">
               <tr>
-                <th className="px-3 py-2">When / entry</th>
-                <th className="px-3 py-2">Role</th>
-                <th className="px-3 py-2">Alert</th>
-                <th className="px-3 py-2">AlertState</th>
-                <th className="px-3 py-2">Note</th>
-                <th className="px-3 py-2">Supersedes</th>
-                <th className="px-3 py-2">Action</th>
+                <th scope="col" className="px-3 py-2">When / entry</th>
+                <th scope="col" className="px-3 py-2">Role</th>
+                <th scope="col" className="px-3 py-2">Alert</th>
+                <th scope="col" className="px-3 py-2">AlertState</th>
+                <th scope="col" className="px-3 py-2">Note</th>
+                <th scope="col" className="px-3 py-2">Supersedes</th>
+                <th scope="col" className="px-3 py-2">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -439,7 +439,7 @@ export function PersistentAuditLogPanel({ log }: { log: AuditEntry[] }) {
           No decisions yet. Trust Gate approvals, rejections and reviewer outcomes are recorded here.
         </p>
       ) : (
-        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto rounded-lg pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" tabIndex={0} role="region" aria-label="Audit log entries">
           {newestFirst.map((e, i) => {
             const simulated = e.text.startsWith("Simulated");
             return (

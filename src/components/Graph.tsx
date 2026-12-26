@@ -82,7 +82,7 @@ export function Graph({
           const on = hov === n.id || selNode === n.id;
           return <line key={"e" + n.key} x1={p.x} y1={p.y} x2={n.x} y2={n.y} stroke={n.parent ? "#7F9DB5" : C.amber} strokeWidth={on ? 6.5 : strong ? 5 : 3} strokeDasharray={strong || n.parent ? "" : "8 6"} opacity={on || !selNode ? 1 : 0.45} />;
         })}
-        <circle cx={cx} cy={cy} r="46" fill="none" stroke={C.amber} strokeWidth="2.5" opacity="0.5"><animate attributeName="r" values="38;58;38" dur="2.6s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.7;0;0.7" dur="2.6s" repeatCount="indefinite" /></circle>
+        <circle cx={cx} cy={cy} r="46" fill="none" stroke={C.amber} strokeWidth="2.5" opacity="0.5" />
         <circle cx={cx} cy={cy} r="38" fill="url(#cg)" stroke="#fff" strokeWidth="4" /><text x={cx} y={cy - 2} textAnchor="middle" fontSize="13" fontWeight="700" fill={C.navy}>FLAGGED</text><text x={cx} y={cy + 14} textAnchor="middle" fontSize="12" fontWeight="700" fill={C.navy}>{c.alert.id}</text>
         {vis.map((n) => {
           const on = selNode === n.id || hov === n.id;
@@ -101,7 +101,7 @@ export function Graph({
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelNode(n.id); }
               }}
-              className="cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              className="cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
             >
               <circle cx={n.x} cy={n.y} r={n.r + (on ? 5 : 0)} fill={col[n.kind]} stroke={n.synthetic ? C.amber : "#fff"} strokeWidth={n.synthetic ? 4 : 3.5} strokeDasharray={n.synthetic ? "5 3" : undefined} />
               <text x={n.x} y={n.y + 4.5} textAnchor="middle" fontSize={n.r > 22 ? 13.5 : 12} fontWeight="700" fill="#fff" pointerEvents="none">{n.kind === "account" ? "ACC" : n.kind === "device" ? "DEV" : "MER"}</text>

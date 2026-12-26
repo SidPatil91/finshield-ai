@@ -74,7 +74,7 @@ export function StudioInputsCard({
             <label htmlFor="studio-cost-ratio" className="text-[14px] font-bold text-navy">
               Cost ratio (missed fraud : false alert)
             </label>
-            <span className="tabular-nums text-[18px] font-bold text-amber">{costRatio}:1</span>
+            <span className="tabular-nums text-[18px] font-bold text-[#8A5200]">{costRatio}:1</span>
           </div>
           <input
             id="studio-cost-ratio"
@@ -278,7 +278,7 @@ export function RecommendationCard({
           <div className="text-[12px] font-bold uppercase tracking-wider text-slate">
             Min expected cost / day
           </div>
-          <div className="mt-1 tabular-nums text-[28px] font-bold leading-none text-amber">
+          <div className="mt-1 tabular-nums text-[28px] font-bold leading-none text-[#8A5200]">
             {rec.costPerDay.toFixed(1)}
           </div>
           <div className="mt-1 tabular-nums text-[12px] text-slate">

@@ -95,7 +95,7 @@ function ChallengerTablePanel({ table }: { table: ChallengerTable }) {
             : "K unavailable or differs"}
         </span>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-[#E3EDF4]">
+      <div className="overflow-x-auto rounded-lg border border-[#E3EDF4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" tabIndex={0} role="region" aria-label="Champion–challenger comparison table">
         <table className="w-full min-w-[540px] border-collapse text-left text-[12.5px]">
           <caption className="px-2.5 pt-2 text-left text-[12px] leading-snug text-slate">
             Held-out test {steps}; n = {int(table.testRows)} rows ({int(table.testFraud)} labelled fraud). Each model is read at its exported K-row alert budget from metrics.json.
@@ -235,7 +235,7 @@ function ReviewedReplayPanel({
         </div>
       </div>
 
-      <div className="mt-2.5 max-h-[190px] overflow-auto rounded-lg border border-[#E3EDF4] bg-white">
+      <div className="mt-2.5 max-h-[190px] overflow-auto rounded-lg border border-[#E3EDF4] bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" tabIndex={0} role="region" aria-label="Reviewed cases replay table">
         <table className="w-full border-collapse text-left text-[12.5px]">
           <caption className="sr-only">Reviewed cases with scores, recorded outcome and alert status before and after the proposed threshold</caption>
           <thead className="sticky top-0 bg-mist text-[11px] uppercase tracking-wider text-slate">
@@ -671,9 +671,7 @@ export function TrustGatePanel({
             type="button"
             onClick={requestApprove}
             aria-describedby={requirementsId}
-            className={`min-h-[42px] rounded-xl px-6 py-2.5 text-[15px] font-bold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-              canApprove ? "bg-navy hover:brightness-125" : "bg-navy/55 hover:brightness-110"
-            }`}
+            className="min-h-[42px] rounded-xl bg-navy px-6 py-2.5 text-[15px] font-bold text-white transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
             Approve threshold
           </button>
@@ -681,9 +679,7 @@ export function TrustGatePanel({
             type="button"
             onClick={requestReject}
             aria-describedby={requirementsId}
-            className={`min-h-[42px] rounded-xl border-2 border-navy px-6 py-2 text-[15px] font-bold text-navy transition hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-              canReject ? "" : "opacity-65"
-            }`}
+            className="min-h-[42px] rounded-xl border-2 border-navy px-6 py-2 text-[15px] font-bold text-navy transition hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
             Reject proposal
           </button>
