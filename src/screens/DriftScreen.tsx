@@ -54,7 +54,7 @@ export default function DriftScreen() {
             <div className="flex min-h-0 min-w-0 flex-col gap-4">
               {activeRecord && <HistogramChart record={activeRecord} maxStep={maxStep} cutoff={cutoff} />}
               <LabelDelayChart rows={delayRows} delay={delay} cutoff={cutoff} maxStep={maxStep} />
-              <AlertRateChart days={alertDays} cutoff={cutoff} maxStep={maxStep} />
+              <AlertRateChart days={alertDays} cutoff={cutoff} maxStep={maxStep} splitStart={activeRecord?.windowB.start ?? 0} />
             </div>
             <div className="flex min-h-0 min-w-0 flex-col gap-4">
               <DriftSummaryCard records={records} maxStep={maxStep} cutoff={cutoff} />

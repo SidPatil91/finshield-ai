@@ -52,6 +52,12 @@ export function ActivityCard({ d }: { d: OverviewData }) {
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={d.activity} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+              <defs>
+                <pattern id="ov-reviewed" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+                  <rect width="6" height="6" fill={C.blue} />
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="#fff" strokeOpacity="0.65" strokeWidth="2" />
+                </pattern>
+              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#E3EDF4" />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
               <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
@@ -62,8 +68,8 @@ export function ActivityCard({ d }: { d: OverviewData }) {
                 }}
               />
               <Legend wrapperStyle={{ fontSize: 12.5 }} />
-              <Bar dataKey="fresh" name="New" stackId="a" fill={C.teal} radius={[0, 0, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="reviewed" name="Reviewed" stackId="a" fill={C.blue} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="fresh" name="New (solid)" stackId="a" fill={C.teal} radius={[0, 0, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="reviewed" name="Reviewed (hatched)" stackId="a" fill="url(#ov-reviewed)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         )}
@@ -82,19 +88,25 @@ export function RiskDistributionCard({ d }: { d: OverviewData }) {
       <div className="min-h-[150px] flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={d.riskBins} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+            <defs>
+              <pattern id="ov-at-threshold" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill={C.amber} />
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#fff" strokeOpacity="0.65" strokeWidth="2" />
+              </pattern>
+            </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#E3EDF4" />
             <XAxis dataKey="label" tick={{ fontSize: 11 }} />
             <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
             <Tooltip formatter={(value) => [fmt(Number(value)), "Alerts"]} labelFormatter={(l) => `Score ${l}`} />
             <ReferenceLine x={d.riskBins.reduce((best, b) => (Math.abs(b.lo - d.threshold) < Math.abs(best.lo - d.threshold) ? b : best), d.riskBins[0]).label} stroke={C.navy} strokeDasharray="4 3" />
             <Bar dataKey="count" name="Alerts" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-              {d.riskBins.map((b) => <Cell key={b.label} fill={b.atOrAbove ? C.amber : "#B9D0E0"} />)}
+              {d.riskBins.map((b) => <Cell key={b.label} fill={b.atOrAbove ? "url(#ov-at-threshold)" : "#B9D0E0"} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-slate">
-        <span>Amber bins sit at or above threshold {d.threshold.toFixed(2)}.</span>
+        <span>Amber hatched bins sit at or above threshold {d.threshold.toFixed(2)}.</span>
         {d.bandCounts.map((b) => (
           <span key={b.band} className="tabular-nums">
             <b className="text-navy">{b.band}:</b> {fmt(b.count)}

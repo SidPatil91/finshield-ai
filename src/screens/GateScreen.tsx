@@ -133,7 +133,7 @@ export default function GateScreen({
             entries={ledger.entries}
             onCorrect={(record) => {
               setCorrectionTarget(record);
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             }}
           />
         </div>

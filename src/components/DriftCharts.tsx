@@ -46,6 +46,10 @@ export function ChartCard({
   );
 }
 
+function swatch(color?: string) {
+  return color?.startsWith("url(") ? "repeating-linear-gradient(45deg, #F2A33A 0 2px, #fff 2px 4px)" : color;
+}
+
 function HistTip({ active, payload, label }: TipProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
@@ -53,7 +57,7 @@ function HistTip({ active, payload, label }: TipProps) {
       <div className="mb-1 font-bold text-navy">Bin {String(label)}</div>
       {payload.map((p) => (
         <div key={String(p.name)} className="flex items-center gap-2 tabular-nums text-navy">
-          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: p.color }} />
+          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: swatch(p.color) }} />
           <span>{p.name}:</span>
           <span className="font-bold">{fmt(typeof p.value === "number" ? p.value : 0, 1)}% of rows</span>
         </div>
@@ -106,13 +110,19 @@ export function HistogramChart({
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
+          <defs>
+            <pattern id="drift-window-b" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill={C.amber} />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#fff" strokeOpacity="0.65" strokeWidth="2" />
+            </pattern>
+          </defs>
           <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
           <XAxis dataKey="bin" tick={{ fontSize: 12, fill: C.slate }} interval={0} tickFormatter={(v) => (String(v).length > 10 ? `${String(v).slice(0, 9)}…` : String(v))} />
           <YAxis tick={{ fontSize: 12, fill: C.slate }} unit="%" />
           <Tooltip content={(props) => <HistTip {...(props as TipProps)} />} />
           <Legend wrapperStyle={{ fontSize: 13 }} />
           <Bar dataKey="A" name="Window A (solid)" fill={C.blue} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-          <Bar dataKey="B" name="Window B (lighter)" fill={C.amber} fillOpacity={0.9} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="B" name="Window B (hatched)" fill="url(#drift-window-b)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -132,7 +142,7 @@ function RateTip({ active, payload, label }: TipProps) {
   );
 }
 
-export function AlertRateChart({ days, cutoff, maxStep }: { days: AlertRateDay[]; cutoff: number; maxStep: number }) {
+export function AlertRateChart({ days, cutoff, maxStep, splitStart }: { days: AlertRateDay[]; cutoff: number; maxStep: number; splitStart: number }) {
   const data = useMemo(
     () => days.map((d) => ({
       ...d,
@@ -170,8 +180,8 @@ export function AlertRateChart({ days, cutoff, maxStep }: { days: AlertRateDay[]
           <XAxis dataKey="stepMid" type="number" domain={["dataMin", "dataMax"]} tick={{ fontSize: 12, fill: C.slate }} name="step" />
           <YAxis tick={{ fontSize: 12, fill: C.slate }} unit="%" />
           <Tooltip content={(props) => <RateTip {...(props as TipProps)} />} />
-          <ReferenceArea x1={621} x2={682} fill={C.blue} fillOpacity={0.06} />
-          <ReferenceArea x1={682} x2={maxStep} fill={C.amber} fillOpacity={0.08} />
+          {cutoff > splitStart && <ReferenceArea x1={splitStart} x2={cutoff} fill={C.blue} fillOpacity={0.06} />}
+          {cutoff < maxStep && <ReferenceArea x1={Math.max(cutoff, splitStart)} x2={maxStep} fill={C.amber} fillOpacity={0.08} />}
           <ReferenceLine x={cutoff} stroke={C.navy} strokeDasharray="5 4" label={{ value: `labels matured ≤ ${cutoff}`, fontSize: 12, fill: C.navy, position: "insideTopLeft" }} />
           <Line type="linear" dataKey="ratePct" name="Alert rate %" stroke={C.teal} strokeWidth={3} dot={{ r: 3.5, fill: C.teal }} isAnimationActive={false} />
         </LineChart>
@@ -238,9 +248,9 @@ export function LabelDelayChart({
             <YAxis tick={{ fontSize: 12, fill: C.slate }} unit="%" domain={[0, 100]} />
             <Tooltip content={(props) => <DelayTip {...(props as TipProps)} />} />
             <Legend wrapperStyle={{ fontSize: 13 }} />
-            <Line type="monotone" dataKey="precisionPct" name="Precision (solid)" stroke={C.teal} strokeWidth={3} dot={{ r: 4 }} isAnimationActive={false} />
-            <Line type="monotone" dataKey="recallPct" name="Recall (dashed)" stroke={C.blue} strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 4 }} isAnimationActive={false} />
-            <Line type="monotone" dataKey="prAucPct" name="PR-AUC (dotted)" stroke={C.navy} strokeWidth={2.5} strokeDasharray="2 3" dot={{ r: 4 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="precisionPct" name="Precision (solid, hollow markers)" stroke={C.teal} strokeWidth={3} dot={{ r: 4.5, fill: "#fff", stroke: C.teal, strokeWidth: 2 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="recallPct" name="Recall (dashed, small dots)" stroke={C.blue} strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 3, fill: C.blue }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="prAucPct" name="PR-AUC (dotted, hollow markers)" stroke={C.navy} strokeWidth={2.5} strokeDasharray="2 3" dot={{ r: 4, fill: "#fff", stroke: C.navy, strokeWidth: 2 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       )}

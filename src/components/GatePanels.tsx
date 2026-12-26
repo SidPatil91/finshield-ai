@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { Resource } from "../hooks/useResource";
 import type {
   ChallengerRow, ChallengerTable, ReviewedReplay,
@@ -303,6 +304,11 @@ function ConfirmDialog({
     const node = panelRef.current;
     if (!node) return;
 
+    const root = document.getElementById("root");
+    const background = root?.firstElementChild instanceof HTMLElement ? root.firstElementChild : root;
+    background?.setAttribute("inert", "");
+    background?.setAttribute("aria-hidden", "true");
+
     const focusable = () =>
       Array.from(
         node.querySelectorAll<HTMLElement>(
@@ -340,11 +346,13 @@ function ConfirmDialog({
     document.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("keydown", onKeyDown, true);
+      background?.removeAttribute("inert");
+      background?.removeAttribute("aria-hidden");
       previous?.focus();
     };
   }, []);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4"
       onMouseDown={(event) => {
@@ -383,7 +391,8 @@ function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
