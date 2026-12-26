@@ -371,3 +371,41 @@ export interface AuditEntry {
   text: string;
   supersedes?: string;
 }
+
+// ---- Feedback ledger: persistent, append-only reviewer outcome entries ----
+export interface LedgerRecord {
+  id: string;
+  at: string;
+  role: Role;
+  alertId: string;
+  band: Band;
+  state: AlertState;
+  note: string;
+  simulated: boolean;
+  supersedes?: string;
+}
+
+export interface LedgerBandSummary {
+  band: Band;
+  n: number;
+  suspicious: number;
+}
+
+export interface LedgerSummary {
+  total: number;
+  resolved: number;
+  counts: Record<Outcome, number>;
+  byBand: LedgerBandSummary[];
+}
+
+export function ledgerOutcome(record: LedgerRecord): Outcome | null {
+  switch (record.state.status) {
+    case "open":
+    case "investigating":
+      return null;
+    case "resolved":
+      return record.state.outcome;
+    default:
+      return assertNever(record.state);
+  }
+}

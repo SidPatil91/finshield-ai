@@ -3,12 +3,14 @@ import * as api from "../api";
 import { CaseHeader, CaseStoryCard, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard, SimilarCasesStrip } from "../components/CasePanels";
 import { RoleBadge } from "../components/ui";
 import { useCase, useGraphCase, useSimilarCases } from "../hooks/useCase";
-import type { Outcome } from "../types";
+import { stateSummary, useLedger } from "../hooks/useLedger";
+import type { AlertState, Outcome } from "../types";
 
 export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: number; onSaved: (m: string) => void }) {
   const c = useCase(id, tick);
   const graphCase = useGraphCase(id);
   const similar = useSimilarCases(id, c?.alert ?? null, tick);
+  const ledger = useLedger();
   const [out, setOut] = useState<Outcome | null>(null);
   const [note, setNote] = useState("");
   const [selNode, setSelNode] = useState<string | null>(null);
@@ -37,7 +39,23 @@ export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: nu
             onOutChange={setOut}
             onNoteChange={setNote}
             saveDisabled={!out}
-            onSave={async () => { await api.saveOutcome(id, out!, note); onSaved(`${id} saved as "${out}". Ledger updated.`); }}
+            onSave={async () => {
+              await api.saveOutcome(id, out!, note);
+              const at = new Date().toISOString();
+              const state: AlertState = { status: "resolved", outcome: out!, note: note.trim(), at, by: "Investigator" };
+              const supersedes = ledger.latestByAlert.get(id)?.id;
+              ledger.appendEntry({
+                alertId: id, band: c.alert.band, role: "Investigator", state, note,
+                ...(supersedes ? { supersedes } : {}),
+              });
+              ledger.appendAudit({
+                at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                role: "Investigator",
+                text: `Alert ${id} ${stateSummary(state)}${supersedes ? ` (supersedes ${supersedes})` : ""}${note.trim() ? ` — ${note.trim()}` : ""}`,
+                ...(supersedes ? { supersedes } : {}),
+              });
+              onSaved(`${id} saved as "${out}". Ledger updated.`);
+            }}
           />
         </div>
       </div>
