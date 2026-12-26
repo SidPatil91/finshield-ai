@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/raw/*
+!data/raw/.gitkeep
+*.csv
+.ipynb_checkpoints/
+.DS_Store
