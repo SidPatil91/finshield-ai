@@ -1,0 +1,31 @@
+import { useEffect, useState } from "react";
+import * as api from "../api";
+import { CaseHeader, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard } from "../components/CasePanels";
+import { useCase } from "../hooks/useCase";
+import type { Outcome } from "../types";
+
+export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: number; onSaved: (m: string) => void }) {
+  const c = useCase(id, tick);
+  const [out, setOut] = useState<Outcome | null>(null); const [note, setNote] = useState(""); const [selNode, setSelNode] = useState<string | null>(null); const [hop, setHop] = useState(false);
+  useEffect(() => { if (c?.review) { setOut(c.review.outcome); setNote(c.review.note); } else { setOut(null); setNote(""); } }, [id, c?.review?.outcome]);
+  if (!c) return null; const outcomes: Outcome[] = ["Suspicious", "Likely legitimate", "Needs review"];
+  return (
+    <div className="grid h-full grid-cols-[1.15fr_1fr] grid-rows-[auto_1fr] gap-4">
+      <CaseHeader a={c.alert} />
+      <RelatedRecordsCard c={c} selNode={selNode} setSelNode={setSelNode} hop={hop} setHop={setHop} />
+      <div className="flex min-h-0 flex-col gap-4">
+        <ReasonsCard reasons={c.reasons} />
+        <EventsCard events={c.events} selNode={selNode} onSelectNode={setSelNode} />
+        <OutcomeCard
+          outcomes={outcomes}
+          out={out}
+          note={note}
+          onOutChange={setOut}
+          onNoteChange={setNote}
+          saveDisabled={!out}
+          onSave={async () => { await api.saveOutcome(id, out!, note); onSaved(`${id} saved as "${out}". Ledger updated.`); }}
+        />
+      </div>
+    </div>
+  );
+}

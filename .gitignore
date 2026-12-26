@@ -1,6 +1,7 @@
 node_modules/
 dist/
 data/raw/*
+artifacts/
 !data/raw/.gitkeep
 *.csv
 .ipynb_checkpoints/

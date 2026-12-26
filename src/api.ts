@@ -1,68 +1,276 @@
-// Single data gateway. Replace function bodies with fetch() calls to the FastAPI server later.
-import type { Alert, AuditEntry, Band, CaseDetail, CurvePoint, DriftResult, Ledger, Outcome, Replay, EventRow } from "./types";
-import { rows, series, seedReviews, CUTOFF } from "./mockData";
+// Single data gateway. Fetches public/data/*.json once, caches in memory, and adapts to screen view models.
+import type {
+  Alert, AlertRow, AlertsResponse, AlertState, AuditEntry, Band, CaseDetail, Counts, CurvePoint,
+  DataFile, DriftBin, DriftDecision, DriftPair, DriftResponse, DriftResult, EventRow, GraphCase,
+  GraphResponse, Hop2, Ledger, Link, MetricsResponse, ModelCardResponse, Outcome, Replay, Role,
+} from "./types";
+import { assertNever } from "./types";
 
-const DEFAULT_T = 0.7;
-let threshold = DEFAULT_T;
-let reviews: Record<string, { outcome: Outcome; note: string }> = { ...seedReviews };
-let audit: AuditEntry[] = [];
-const band = (s: number): Band => (s >= 0.85 ? "High" : s >= 0.7 ? "Medium" : "Low");
-const toAlert = (r: (typeof rows)[number]): Alert => ({ id: r.id, step: r.step, type: r.type, amount: r.amount, riskScore: r.riskScore, band: band(r.riskScore), status: reviews[r.id] ? "Reviewed" : "New" });
+const cache = new Map<DataFile, Promise<unknown>>();
+
+function loadOnce<T>(file: DataFile): Promise<T> {
+  const hit = cache.get(file);
+  if (hit) return hit as Promise<T>;
+  const req = fetch(`./data/${file}`)
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`Could not load ${file} (HTTP ${res.status}). Retry the page.`);
+      return (await res.json()) as T;
+    })
+    .catch((err: unknown) => {
+      cache.delete(file);
+      throw err;
+    });
+  cache.set(file, req);
+  return req;
+}
+
+const getAlertsData = () => loadOnce<AlertsResponse>("alerts.json");
+const getGraphData = () => loadOnce<GraphResponse>("graph.json");
+const getDriftData = () => loadOnce<DriftResponse>("drift.json");
+export const getMetrics = () => loadOnce<MetricsResponse>("metrics.json");
+export const getModelCard = () => loadOnce<ModelCardResponse>("model_card.json");
+export const getGraph = getGraphData;
+export const getDriftReport = getDriftData;
+
+let threshold: number | null = null;
+const states = new Map<string, AlertState>();
+const audit: AuditEntry[] = [];
+
 const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const band = (score: number): Band => (score >= 0.85 ? "High" : score >= 0.7 ? "Medium" : "Low");
+
+function stateStatus(state: AlertState): Alert["status"] {
+  switch (state.status) {
+    case "open":
+    case "investigating":
+      return "New";
+    case "resolved":
+      return "Reviewed";
+    default:
+      return assertNever(state);
+  }
+}
+
+function rowToAlert(row: AlertRow): Alert {
+  const state: AlertState = states.get(row.id) ?? { status: "open" };
+  return {
+    id: row.id, step: row.step, type: row.type, amount: row.amount,
+    riskScore: row.score, band: band(row.score), status: stateStatus(state), state,
+  };
+}
+
+function reviewOf(state: AlertState): { outcome: Outcome; note: string } | undefined {
+  switch (state.status) {
+    case "resolved":
+      return { outcome: state.outcome, note: state.note };
+    case "open":
+    case "investigating":
+      return undefined;
+    default:
+      return assertNever(state);
+  }
+}
+
+async function syncThreshold(): Promise<number> {
+  if (threshold === null) {
+    const data = await getAlertsData();
+    threshold = data.threshold;
+  }
+  return threshold;
+}
+
+export async function getThreshold(): Promise<number> {
+  return syncThreshold();
+}
 
 export async function getAlerts(): Promise<Alert[]> {
-  return rows.filter((r) => r.riskScore >= threshold || reviews[r.id]).sort((a, b) => b.riskScore - a.riskScore).map(toAlert);
+  const data = await getAlertsData();
+  const t = await syncThreshold();
+  return data.rows
+    .filter((r) => r.score >= t || states.has(r.id))
+    .map(rowToAlert)
+    .sort((a, b) => b.riskScore - a.riskScore);
 }
-export async function getThreshold() { return threshold; }
-export async function getCase(id: string): Promise<CaseDetail> {
-  const r = rows.find((x) => x.id === id)!; const a = toAlert(r);
-  const rtext = [r.type === "CASH_OUT" ? "Cash-out follows a transfer into the same account within 2 steps" : "Transfer moves most of the sender's usual balance in one step", r.amount > 60000 ? "Amount is far above this sender's typical range" : "Amount sits close to a round-number pattern", "Recipient account first seen in the last 24 steps"];
-  const w0 = 38 + (r.step % 9), w1 = 27 + (r.step % 6), reasons = [{ text: rtext[0], weight: w0 }, { text: rtext[1], weight: w1 }, { text: rtext[2], weight: 100 - w0 - w1 }];
-  const k = r.step * 7;
-  const links = [
-    { id: `C-${1000 + (k % 900)}`, kind: "account" as const, label: "same recipient", strength: "strong" as const },
-    { id: `C-${2000 + (k % 700)}`, kind: "account" as const, label: "paid within 2 steps", strength: "weak" as const },
-    { id: `D-${10 + (k % 80)}`, kind: "device" as const, label: "same device", strength: "strong" as const },
-    { id: `M-${100 + (k % 60)}`, kind: "merchant" as const, label: "shared merchant", strength: "weak" as const },
-  ];
-  const hop2 = [0, 2, 3].map((i, j) => ({ parent: links[i].id, id: `${["C", "D", "M"][j]}-${300 + ((k + j * 31) % 600)}`, kind: (["account", "device", "merchant"] as const)[j], label: ["also paid by", "also used by", "also pays"][j] }));
-  const events: EventRow[] = [-6, -4, -2, 0, 1, 3].map((d, i) => ({ step: r.step + d, type: i % 3 === 1 ? "CASH_IN" : i === 4 ? "CASH_OUT" : "TRANSFER", amount: d === 0 ? r.amount : Math.round(r.amount * (0.2 + (i * 0.13) % 0.7)), from: i % 2 ? links[0].id : "C-SENDER", to: d === 0 ? links[0].id : links[(i % 3) + 1].id, flagged: d === 0 }));
-  return { alert: a, reasons, links, hop2, events, review: reviews[id] };
-}
-export async function saveOutcome(id: string, outcome: Outcome, note: string) { reviews[id] = { outcome, note }; }
 
-function psiKs(A: number[], B: number[], nb: number) {
-  const s = [...A].sort((x, y) => x - y);
-  const edges = Array.from({ length: nb - 1 }, (_, i) => s[Math.floor(((i + 1) / nb) * s.length)]);
-  const hist = (v: number[]) => { const c = Array(nb).fill(0); v.forEach((x) => { let b = 0; while (b < nb - 1 && x > edges[b]) b++; c[b]++; }); return c.map((n) => Math.max(n / v.length, 0.001)); };
-  const ha = hist(A), hb = hist(B);
-  const psi = ha.reduce((t, p, i) => t + (hb[i] - p) * Math.log(hb[i] / p), 0);
-  let ks = 0; const all = [...A, ...B].sort((x, y) => x - y);
-  all.forEach((x) => { const ca = A.filter((v) => v <= x).length / A.length, cb = B.filter((v) => v <= x).length / B.length; ks = Math.max(ks, Math.abs(ca - cb)); });
-  return { psi, ks, ha, hb };
+function buildLinks(gc: GraphCase | undefined): { links: Link[]; hop2: Hop2[] } {
+  if (!gc) return { links: [], hop2: [] };
+  const chosen = gc.nodes.filter((n) => n.hop === 1).slice(0, 4);
+  if (chosen.length === 0) return { links: [], hop2: [] };
+  const mapped: Link[] = chosen.map((n) => ({
+    id: n.id, kind: n.kind, label: n.label,
+    strength: n.synthetic ? "weak" : "strong",
+  }));
+  const ids = new Set(mapped.map((l) => l.id));
+  const hop2: Hop2[] = gc.nodes
+    .filter((n) => !ids.has(n.id))
+    .slice(0, 3)
+    .map((n) => {
+      const edge = gc.edges.find(
+        (e) => (e.source === n.id && ids.has(e.target)) || (e.target === n.id && ids.has(e.source)),
+      );
+      const other = edge ? (edge.source === n.id ? edge.target : edge.source) : mapped[0].id;
+      return {
+        parent: ids.has(other) ? other : mapped[0].id,
+        id: n.id,
+        kind: n.kind,
+        label: n.label,
+      };
+    });
+  return { links: mapped, hop2 };
 }
-export async function getDrift(feature: "amount" | "frequency" | "alertRate", split = 400): Promise<DriftResult> {
-  const sm = series[feature]; const nb = feature === "alertRate" ? 4 : 8;
-  const A = sm.pts.filter((p) => p.step <= split).map((p) => p.v), B = sm.pts.filter((p) => p.step > split).map((p) => p.v);
-  const { psi, ks, ha, hb } = psiKs(A, B, nb);
-  const med = (v: number[]) => { const s = [...v].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
-  const trend = Array.from({ length: 12 }, (_, i) => { const lo = i * 62, hi = (i + 1) * 62; return { step: hi, value: Math.round(med(sm.pts.filter((p) => p.step > lo && p.step <= hi).map((p) => p.v)) * 100) / 100 }; });
-  return { feature, unit: sm.unit, split, cutoff: CUTOFF, maxStep: 744, bins: ha.map((p, i) => ({ bin: `Q${i + 1}`, A: Math.round(p * 1000) / 10, B: Math.round(hb[i] * 1000) / 10 })), trend, psi: Math.round(psi * 100) / 100, ks: Math.round(ks * 100) / 100, status: psi > 0.2 || ks > 0.2 ? "Review recommended" : "No action", labelsMaturedA: split <= CUTOFF, labelsMaturedB: false };
+
+export async function getCase(id: string): Promise<CaseDetail> {
+  const [alertsData, graphData] = await Promise.all([getAlertsData(), getGraphData()]);
+  const row = alertsData.rows.find((r) => r.id === id);
+  if (!row) throw new Error(`Alert ${id} was not found in alerts.json.`);
+  const gc = graphData.cases.find((c) => c.alertId === id);
+  const { links, hop2 } = buildLinks(gc);
+  const alert = rowToAlert(row);
+  const share = row.reasons.length > 0 ? Math.round((100 / row.reasons.length) * 10) / 10 : 0;
+  const reasons = row.reasons.map((text) => ({ text, weight: share }));
+
+  const rowEvent: EventRow = {
+    step: row.step, type: row.type, amount: row.amount,
+    from: row.nameOrig, to: row.nameDest, flagged: true,
+  };
+  const edgeEvents: EventRow[] = (gc?.edges ?? [])
+    .filter((e) => !e.synthetic)
+    .sort((a, b) => a.step - b.step)
+    .slice(0, 8)
+    .map((e) => ({
+      step: e.step, type: e.type, amount: e.amount, from: e.source, to: e.target,
+      flagged: e.step === row.step && e.amount === row.amount && e.type === row.type,
+    }));
+  const events = [rowEvent, ...edgeEvents.filter((e) => !e.flagged)]
+    .sort((a, b) => a.step - b.step)
+    .slice(0, 10);
+
+  const state: AlertState = states.get(id) ?? { status: "open" };
+  return { alert, reasons, links, hop2, events, review: reviewOf(state) };
 }
-export async function getScores(): Promise<number[]> { return rows.map((r) => r.riskScore); }
-export async function getCurve(): Promise<CurvePoint[]> { return Array.from({ length: 10 }, (_, i) => { const t = Math.round((0.5 + i * 0.05) * 100) / 100; return { t, ...counts(t) }; }); }
-const matured = () => rows.filter((r) => r.label !== null);
-const counts = (t: number) => { const al = matured().filter((r) => r.riskScore >= t); const caught = al.filter((r) => r.label).length; return { alerts: al.length, caught, falseAlerts: al.length - caught }; };
+
+export async function saveOutcome(id: string, outcome: Outcome, note: string): Promise<void> {
+  states.set(id, { status: "resolved", outcome, note, at: now(), by: "Investigator" });
+}
+
+// Threshold replay uses the row-level alerts export; it is the only scored row set in public/data.
+async function maturedRows(): Promise<AlertRow[]> {
+  const data = await getAlertsData();
+  return data.rows;
+}
+
+function countsFrom(rows: AlertRow[], t: number): Counts {
+  const al = rows.filter((r) => r.score >= t);
+  const caught = al.filter((r) => r.label === 1).length;
+  return { alerts: al.length, caught, falseAlerts: al.length - caught };
+}
+
+export async function getScores(): Promise<number[]> {
+  const data = await getAlertsData();
+  return data.rows.map((r) => r.score);
+}
+
+export async function getCurve(): Promise<CurvePoint[]> {
+  const rows = await maturedRows();
+  return Array.from({ length: 10 }, (_, i) => {
+    const t = Math.round((0.5 + i * 0.05) * 100) / 100;
+    return { t, ...countsFrom(rows, t) };
+  });
+}
+
 export async function replayThreshold(t: number): Promise<Replay> {
-  return { threshold: t, current: threshold, before: counts(threshold), after: counts(t), n: matured().length, totalFraud: matured().filter((r) => r.label).length };
+  const [rows, current] = await Promise.all([maturedRows(), syncThreshold()]);
+  return {
+    threshold: t, current,
+    before: countsFrom(rows, current), after: countsFrom(rows, t),
+    n: rows.length, totalFraud: rows.filter((r) => r.label === 1).length,
+  };
 }
-export async function approveThreshold(t: number) { audit.unshift({ at: now(), role: "Model-risk reviewer", text: `Threshold changed from ${threshold.toFixed(2)} to ${t.toFixed(2)} after replay review` }); threshold = t; }
-export async function rejectThreshold(t: number) { audit.unshift({ at: now(), role: "Model-risk reviewer", text: `Proposed threshold ${t.toFixed(2)} rejected, ${threshold.toFixed(2)} kept` }); }
-export async function getAuditLog() { return audit; }
+
+export async function approveThreshold(t: number): Promise<void> {
+  const current = await syncThreshold();
+  audit.unshift({
+    at: now(), role: "Model-risk reviewer",
+    text: `Threshold changed from ${current.toFixed(2)} to ${t.toFixed(2)} after replay review`,
+  });
+  threshold = t;
+}
+
+export async function rejectThreshold(t: number): Promise<void> {
+  const current = await syncThreshold();
+  audit.unshift({
+    at: now(), role: "Model-risk reviewer",
+    text: `Proposed threshold ${t.toFixed(2)} rejected, ${current.toFixed(2)} kept`,
+  });
+}
+
+export async function getAuditLog(): Promise<AuditEntry[]> {
+  return [...audit];
+}
+
 export async function getLedger(): Promise<Ledger> {
+  const rows = await maturedRows();
   const counts: Record<Outcome, number> = { Suspicious: 0, "Likely legitimate": 0, "Needs review": 0 };
   const byBand: Ledger["byBand"] = (["High", "Medium", "Low"] as Band[]).map((b) => ({ band: b, n: 0, suspicious: 0 }));
-  Object.entries(reviews).forEach(([id, rv]) => { counts[rv.outcome]++; const r = rows.find((x) => x.id === id)!; const bb = byBand.find((x) => x.band === band(r.riskScore))!; bb.n++; if (rv.outcome === "Suspicious") bb.suspicious++; });
-  return { total: Object.keys(reviews).length, counts, byBand };
+  let total = 0;
+  states.forEach((state, id) => {
+    const rev = reviewOf(state);
+    if (!rev) return;
+    counts[rev.outcome]++;
+    total++;
+    const row = rows.find((r) => r.id === id);
+    if (!row) return;
+    const bb = byBand.find((x) => x.band === band(row.score));
+    if (!bb) return;
+    bb.n++;
+    if (rev.outcome === "Suspicious") bb.suspicious++;
+  });
+  return { total, counts, byBand };
 }
-export async function resetDemo() { threshold = DEFAULT_T; reviews = { ...seedReviews }; audit = [];  }
+
+const DRIFT_FEATURE_MAP: Record<"amount" | "frequency" | "alertRate", string> = {
+  amount: "amount",
+  frequency: "orig_sent_24h",
+  alertRate: "score",
+};
+const DRIFT_UNITS: Record<"amount" | "frequency" | "alertRate", string> = {
+  amount: "amount",
+  frequency: "tx per account per day",
+  alertRate: "alert rate %",
+};
+
+function pickPair(report: DriftResponse, feature: "amount" | "frequency" | "alertRate", split: number): DriftPair {
+  const wanted = DRIFT_FEATURE_MAP[feature];
+  const targetStart = split < 450 ? report.windows[0]?.a[0] : report.windows[1]?.a[0];
+  const inWindow = report.pairwise.filter((p) => p.windowA.start === targetStart);
+  return inWindow.find((p) => p.feature === wanted)
+    ?? inWindow.find((p) => p.feature === "score")
+    ?? report.pairwise[0];
+}
+
+export async function getDrift(feature: "amount" | "frequency" | "alertRate", split = 400): Promise<DriftResult> {
+  const report = await getDriftData();
+  const pair = pickPair(report, feature, split);
+  if (!pair) throw new Error("drift.json contains no pairwise drift records.");
+  const maxStep = report.alertRateByDay.reduce((m, d) => Math.max(m, d.stepEnd), pair.windowB.end);
+  const cutoff = report.alertRateByDay.reduce(
+    (m, d) => (d.labelsMatured ? Math.max(m, d.stepEnd) : m), 0,
+  );
+  const bins: DriftBin[] = pair.bins;
+  const trend = feature === "alertRate"
+    ? report.alertRateByDay.map((d) => ({ step: d.stepEnd, value: Math.round(d.alertRate * 100 * 1000) / 1000 }))
+    : [];
+  const status: DriftDecision = pair.status;
+  return {
+    feature, unit: DRIFT_UNITS[feature], split, cutoff, maxStep, bins, trend,
+    psi: pair.psi, ks: pair.ks, status,
+    labelsMaturedA: pair.windowA.end <= cutoff, labelsMaturedB: pair.windowB.end <= cutoff,
+  };
+}
+
+export async function resetDemo(): Promise<void> {
+  const data = await getAlertsData();
+  threshold = data.threshold;
+  states.clear();
+  audit.length = 0;
+}
