@@ -13,12 +13,12 @@ export default function DriftScreen() {
   } = useDrift();
 
   return (
-    <div className="flex min-h-full flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain pr-1">
+      <div className="flex shrink-0 flex-wrap items-center gap-3">
         <h1 className="text-[27px] font-bold leading-tight text-navy">Monitor · Drift</h1>
         <RoleBadge stage="Monitor" role="statistics" />
       </div>
-      <p className="text-[14px] text-slate">
+      <p className="shrink-0 text-[14px] text-slate">
         Compare windows on feature distributions and label-matured performance. Drift is statistics only; it is never proof of fraud. Use review to separate seasonality from genuine failure.
       </p>
 
@@ -36,7 +36,7 @@ export default function DriftScreen() {
       )}
 
       {!loading && !error && report && records.length > 0 && (
-        <>
+        <div className="flex shrink-0 flex-col gap-4">
           <DriftControls
             report={report}
             features={records.map((r) => r.feature).filter((f, i, a) => a.indexOf(f) === i)}
@@ -50,13 +50,13 @@ export default function DriftScreen() {
             onScenarioChange={(name) => { setScenarioName(name); if (name === null) setView(view); }}
           />
 
-          <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-            <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid min-h-0 gap-4 xl:grid-cols-[1.5fr_1fr]">
+            <div className="flex min-h-0 min-w-0 flex-col gap-4">
               {activeRecord && <HistogramChart record={activeRecord} maxStep={maxStep} cutoff={cutoff} />}
               <LabelDelayChart rows={delayRows} delay={delay} cutoff={cutoff} maxStep={maxStep} />
               <AlertRateChart days={alertDays} cutoff={cutoff} maxStep={maxStep} />
             </div>
-            <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-h-0 min-w-0 flex-col gap-4">
               <DriftSummaryCard records={records} maxStep={maxStep} cutoff={cutoff} />
               <DriftStatsTable records={records} view={view} cutoff={cutoff} maxStep={maxStep} />
               {scenario && (
@@ -67,7 +67,7 @@ export default function DriftScreen() {
               <BenignCausesCard checks={checks} onToggle={(c) => setChecks({ ...checks, [c]: !checks[c] })} />
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

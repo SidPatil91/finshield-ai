@@ -72,20 +72,21 @@ const SLOT_LABEL: Record<ChallengerSlot, string> = {
 const num = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
 
-function metricForModel(report: ModelReport): Partial<MetricAtThreshold> {
-  const base = pickModelMetric(report);
+function metricForModel(report: ModelReport | null | undefined): Partial<MetricAtThreshold> {
+  if (!report) return {};
+  const base = pickModelMetric(report) ?? {};
   const top = report.test;
   const out: Partial<MetricAtThreshold> = { ...base };
-  if (out.precision_at_k === undefined && typeof top.precision_at_k === "number") out.precision_at_k = top.precision_at_k;
-  if (out.recall_at_k === undefined && typeof top.recall_at_k === "number") out.recall_at_k = top.recall_at_k;
-  if (out.k === undefined && typeof top.k === "number") out.k = top.k;
-  if (out.alerts_per_day === undefined && typeof top.alerts_per_day === "number") out.alerts_per_day = top.alerts_per_day;
-  if (out.pr_auc === undefined && typeof top.pr_auc === "number") out.pr_auc = top.pr_auc;
+  if (out.precision_at_k === undefined && typeof top?.precision_at_k === "number") out.precision_at_k = top.precision_at_k;
+  if (out.recall_at_k === undefined && typeof top?.recall_at_k === "number") out.recall_at_k = top.recall_at_k;
+  if (out.k === undefined && typeof top?.k === "number") out.k = top.k;
+  if (out.alerts_per_day === undefined && typeof top?.alerts_per_day === "number") out.alerts_per_day = top.alerts_per_day;
+  if (out.pr_auc === undefined && typeof top?.pr_auc === "number") out.pr_auc = top.pr_auc;
   return out;
 }
 
-function isLeakage(report: ModelReport): boolean {
-  return report.uses_balance_columns === true || report.uses_isFlaggedFraud === true;
+function isLeakage(report: ModelReport | null | undefined): boolean {
+  return report?.uses_balance_columns === true || report?.uses_isFlaggedFraud === true;
 }
 
 function matchesLogistic(text: string): boolean {
@@ -124,7 +125,7 @@ function rowFor(
     slot,
     label: SLOT_LABEL[slot],
     modelName,
-    description: report.description ?? "",
+    description: report?.description ?? "",
     available: true,
     k: num(metric.k),
     alertsPerDay: num(metric.alerts_per_day),
@@ -137,18 +138,27 @@ function rowFor(
 }
 
 export function buildChallengers(metrics: MetricsResponse): ChallengerTable {
-  const test = metrics.dataset_summary.splits.test;
+  const test = metrics?.dataset_summary?.splits?.test;
   const testRows = test?.rows ?? 0;
   const testFraud = test?.fraud ?? 0;
   const testSteps: [number, number] | null =
     test?.steps && test.steps.length >= 2 ? [test.steps[0], test.steps[1]] : null;
 
-  const entries = Object.entries(metrics.models).filter(([, report]) => !isLeakage(report));
-  const primary = metrics.pr_curve.model;
+  const allModels = metrics?.models ?? {};
+  const entries = Object.entries(allModels).filter(
+    (entry): entry is [string, ModelReport] => !!entry[1] && !isLeakage(entry[1]),
+  );
+  const primary = metrics?.pr_curve?.model ?? "";
+  const primaryLower = primary.toLowerCase();
+  const valueFallback = Object.values(allModels).find(
+    (report): report is ModelReport => !!report && !isLeakage(report),
+  );
   const mainEntry =
     entries.find(([name]) => name === primary)
-    ?? entries.find(([name]) => /main|primary/.test(name.toLowerCase()))
-    ?? entries[0];
+    ?? entries.find(([name]) => primaryLower !== "" && name.toLowerCase().includes(primaryLower))
+    ?? entries.find(([name, report]) => /main|primary/.test(`${name} ${report.description ?? ""}`.toLowerCase()))
+    ?? entries[0]
+    ?? (valueFallback ? [primary || "main", valueFallback] : undefined);
 
   const used = new Set<string>(mainEntry ? [mainEntry[0]] : []);
   const rest = entries.filter(([name]) => !used.has(name));

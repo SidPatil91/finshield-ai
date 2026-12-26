@@ -20,9 +20,9 @@ export function RelatedRecordsCard({
   selNode: string | null; setSelNode: (s: string | null) => void; hop: boolean; setHop: (v: boolean) => void;
 }) {
   return (
-    <div className="card flex min-h-[250px] flex-1 flex-col p-4">
+    <div className="card flex min-h-[400px] flex-1 flex-col p-4">
       <H n={2} right={<button onClick={() => setHop(!hop)} aria-expanded={hop} className={`rounded-full border px-3.5 py-1 text-[13px] font-bold transition ${hop ? "border-navy bg-navy text-white" : "border-teal text-teal hover:bg-mist"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}>{hop ? "Hide second hop" : "Expand second hop"}</button>}>Related records</H>
-      <div className="min-h-0 flex-1"><Graph c={c} graphCase={graphCase} selNode={selNode} setSelNode={setSelNode} hop={hop} /></div>
+      <div className="flex min-h-[300px] flex-1 flex-col"><Graph c={c} graphCase={graphCase} selNode={selNode} setSelNode={setSelNode} hop={hop} /></div>
     </div>
   );
 }

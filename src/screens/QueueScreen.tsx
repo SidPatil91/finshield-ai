@@ -86,7 +86,7 @@ export default function QueueScreen({ tick, open, q }: { tick: number; open: (id
           exportNote={exportNote}
         />
       </div>
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-1">
+      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain pr-1">
         <ModelSelectorPanel
           names={modelNames}
           activeName={data.activeModel?.name ?? ""}
@@ -96,6 +96,18 @@ export default function QueueScreen({ tick, open, q }: { tick: number; open: (id
           }}
           active={data.activeModel}
           primaryModel={data.primaryModel}
+        />
+        <RuleSettingsPanel
+          rules={rules}
+          onPatch={(patch) => {
+            patchRules(patch);
+            setExportNote("");
+          }}
+          onReset={() => {
+            resetRules();
+            setExportNote("");
+          }}
+          excluded={data.rulesExcluded}
         />
         {comparison.state.status === "loading" && (
           <div className="card h-[180px] animate-pulse bg-mist/70" role="status" aria-label="Loading model comparison" />
@@ -115,20 +127,8 @@ export default function QueueScreen({ tick, open, q }: { tick: number; open: (id
         {comparison.state.status === "ready" && comparison.data && (
           <ModelComparisonPanel data={comparison.data} />
         )}
-        <RuleSettingsPanel
-          rules={rules}
-          onPatch={(patch) => {
-            patchRules(patch);
-            setExportNote("");
-          }}
-          onReset={() => {
-            resetRules();
-            setExportNote("");
-          }}
-          excluded={data.rulesExcluded}
-        />
-        <ScoreDistribution bins={data.scoreBins} threshold={data.threshold} />
         <LiveScoring live={live} threshold={data.threshold} />
+        <ScoreDistribution bins={data.scoreBins} threshold={data.threshold} />
       </div>
     </div>
   );
