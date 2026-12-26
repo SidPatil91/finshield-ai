@@ -1,21 +1,32 @@
 import { useEffect, useState } from "react";
 import * as api from "../api";
-import { CaseHeader, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard } from "../components/CasePanels";
+import { CaseHeader, CaseStoryCard, EventsCard, OutcomeCard, ReasonsCard, RelatedRecordsCard, SimilarCasesStrip } from "../components/CasePanels";
 import { RoleBadge } from "../components/ui";
-import { useCase } from "../hooks/useCase";
+import { useCase, useGraphCase, useSimilarCases } from "../hooks/useCase";
 import type { Outcome } from "../types";
 
 export default function CaseScreen({ id, tick, onSaved }: { id: string; tick: number; onSaved: (m: string) => void }) {
   const c = useCase(id, tick);
-  const [out, setOut] = useState<Outcome | null>(null); const [note, setNote] = useState(""); const [selNode, setSelNode] = useState<string | null>(null); const [hop, setHop] = useState(false);
+  const graphCase = useGraphCase(id);
+  const similar = useSimilarCases(id, c?.alert ?? null, tick);
+  const [out, setOut] = useState<Outcome | null>(null);
+  const [note, setNote] = useState("");
+  const [selNode, setSelNode] = useState<string | null>(null);
+  const [hop, setHop] = useState(false);
   useEffect(() => { if (c?.review) { setOut(c.review.outcome); setNote(c.review.note); } else { setOut(null); setNote(""); } }, [id, c?.review?.outcome]);
-  if (!c) return null; const outcomes: Outcome[] = ["Suspicious", "Likely legitimate", "Needs review"];
+  useEffect(() => { setSelNode(null); setHop(false); }, [id]);
+  if (!c) return null;
+  const outcomes: Outcome[] = ["Suspicious", "Likely legitimate", "Needs review"];
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div><RoleBadge stage="Connect" role="graph logic" /></div>
       <div className="grid min-h-0 flex-1 grid-cols-[1.15fr_1fr] grid-rows-[auto_1fr] gap-4">
         <CaseHeader a={c.alert} />
-        <RelatedRecordsCard c={c} selNode={selNode} setSelNode={setSelNode} hop={hop} setHop={setHop} />
+        <div className="flex min-h-0 flex-col gap-4">
+          <RelatedRecordsCard c={c} graphCase={graphCase} selNode={selNode} setSelNode={setSelNode} hop={hop} setHop={setHop} />
+          <CaseStoryCard c={c} graphCase={graphCase} />
+          <SimilarCasesStrip similar={similar} />
+        </div>
         <div className="flex min-h-0 flex-col gap-4">
           <ReasonsCard reasons={c.reasons} />
           <EventsCard events={c.events} selNode={selNode} onSelectNode={setSelNode} />
